@@ -13,6 +13,7 @@ import { parseFactions } from "./eerstekamer.ts";
 import {
   requestJson,
   requestSparql,
+  requestTextWithCurl,
   RETRY,
   type SourceGroup,
 } from "./fetcher.ts";
@@ -145,6 +146,37 @@ Deno.test("a dropped connection is tried again, an answer or a timeout is not", 
   } finally {
     globalThis.fetch = realFetch;
     RETRY.delaysMs = realPauses;
+  }
+});
+
+Deno.test("curl: the body with the headers sent, and failures naming the URL", async () => {
+  const server = Deno.serve(
+    { hostname: "127.0.0.1", port: 0, onListen() {} },
+    (request) =>
+      new URL(request.url).pathname === "/page"
+        ? new Response(`lang=${request.headers.get("accept-language")}`)
+        : new Response("Access Denied", { status: 403 }),
+  );
+  const base = `http://127.0.0.1:${server.addr.port}`;
+  try {
+    assertEquals(
+      await requestTextWithCurl(`${base}/page`, { "Accept-Language": "es" }),
+      "lang=es",
+    );
+    await assertRejects(
+      () => requestTextWithCurl(`${base}/denied`),
+      Error,
+      `${base}/denied answered HTTP 403`,
+    );
+    // Nothing listens there any more once the server is shut down.
+    await server.shutdown();
+    await assertRejects(
+      () => requestTextWithCurl(`${base}/page`),
+      Error,
+      `${base}/page could not be read (`,
+    );
+  } finally {
+    await server.shutdown();
   }
 });
 

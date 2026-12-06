@@ -156,6 +156,79 @@ export function requestBytes(
 }
 
 /**
+ * The body of `url` as text, read with curl instead of fetch, sending
+ * `headers`. For a source whose bot protection refuses Deno's fetch whatever
+ * headers it sends, telling clients apart by their TLS and HTTP/2 handshakes,
+ * but lets curl through. Fails as requestText does, on any answer but a 2xx
+ * and on a source that hangs, naming the URL; it makes a single attempt.
+ */
+export async function requestTextWithCurl(
+  url: string,
+  headers: Readonly<Record<string, string>> = {},
+): Promise<string> {
+  const command = new Deno.Command("curl", {
+    args: [
+      "--silent",
+      "--show-error",
+      "--fail",
+      "--compressed",
+      "--max-time",
+      String(TIMEOUT_MS / 1000),
+      ...Object.entries(headers).flatMap(([name, value]) => [
+        "--header",
+        `${name}: ${value}`,
+      ]),
+      url,
+    ],
+    stdin: "null",
+    stdout: "piped",
+    stderr: "piped",
+  });
+
+  let result: Deno.CommandOutput;
+  try {
+    result = await command.output();
+  } catch (error) {
+    const message = error instanceof Deno.errors.NotFound
+      ? "curl is not installed"
+      : error instanceof Error
+      ? error.message
+      : String(error);
+    throw new Error(`${url} could not be read (${message})`);
+  }
+  if (result.success) return new TextDecoder().decode(result.stdout);
+
+  // curl's exit codes: 22 for an HTTP error under --fail, 28 for a timeout.
+  const stderr = new TextDecoder().decode(result.stderr).trim();
+  const status = stderr.match(/returned error: (\d{3})/)?.[1];
+  if (result.code === 22 && status) {
+    throw new Error(`${url} answered HTTP ${status}`);
+  }
+  if (result.code === 28) {
+    throw new Error(
+      `${url} could not be read (no complete answer within ${
+        TIMEOUT_MS / 1000
+      } s)`,
+    );
+  }
+  throw new Error(
+    `${url} could not be read (${
+      stderr.replace(/^curl: /, "") || `curl exited with ${result.code}`
+    })`,
+  );
+}
+
+/** `text` parsed as JSON, or an error naming `url`, the address it came from. */
+export function parseJson(url: string, text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`${url} did not answer JSON (${message})`);
+  }
+}
+
+/**
  * The body of `url` parsed as JSON, failing as requestText does, and on an
  * answer that is not JSON (an error or bot-check page served with HTTP 200).
  * Its shape is the caller's to check.
@@ -164,13 +237,7 @@ export async function requestJson(
   url: string,
   init: RequestInit = {},
 ): Promise<unknown> {
-  const text = await requestText(url, init);
-  try {
-    return JSON.parse(text);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`${url} did not answer JSON (${message})`);
-  }
+  return parseJson(url, await requestText(url, init));
 }
 
 /**
