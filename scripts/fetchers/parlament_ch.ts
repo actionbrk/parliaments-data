@@ -24,8 +24,7 @@ function membersUrl(council: Council): string {
  * Keyed by the service's ParlGroupAbbreviation, which is a code ("M-E" for
  * the Centre group) rather than the abbreviation the group goes by. A Swiss
  * group spans both councils, but each chamber file lists its own members of
- * it. FRAKTIONSLOS, the non-attached members, only has a group in the
- * Council of States, the one chamber that seats any right now.
+ * it. FRAKTIONSLOS stands for the non-attached members.
  */
 const GROUPS: Record<Council, Record<string, string>> = {
   1: {
@@ -35,6 +34,7 @@ const GROUPS: Record<Council, Record<string, string>> = {
     RL: "plr",
     G: "verts",
     GL: "pvl",
+    FRAKTIONSLOS: "ni",
   },
   2: {
     "M-E": "centre",

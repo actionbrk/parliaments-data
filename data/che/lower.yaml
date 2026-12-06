@@ -3,13 +3,13 @@ name: National Council
 name_local: Conseil national
 seats: 200
 source: parlament-ch-odata
-updated: 2026-08-11
+updated: 2026-11-30
 groups:
   - id: udc
     name: Groupe de l'Union démocratique du centre
     abbreviation: UDC
     color: "#335915"
-    seats: 67
+    seats: 66
     parties: [udc, udf, lega, mcg]
     parties_source: https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'FR'%20and%20Council%20eq%201%20and%20ParlGroupAbbreviation%20eq%20'V'&$select=LastName,FirstName,ParlGroupAbbreviation,PartyAbbreviation,PartyName&$format=json
 
@@ -54,3 +54,13 @@ groups:
     seats: 11
     parties: [pvl]
     parties_source: https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'FR'%20and%20Council%20eq%201%20and%20ParlGroupAbbreviation%20eq%20'GL'&$select=LastName,FirstName,ParlGroupAbbreviation,PartyAbbreviation,PartyName&$format=json
+
+  # Michaël Buffat (Vaud), a member of the UDC who has sat outside its group
+  # since the end of November 2026. Non-attached members are no party's
+  # group, so none is listed.
+  - id: ni
+    name: Non inscrit (Conseil national)
+    abbreviation: NI
+    color: "#6B7280"
+    seats: 1
+    parties: []
