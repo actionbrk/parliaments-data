@@ -17,7 +17,7 @@ import {
  * stable and always links to the current one, so the export is found there
  * first. It is also the URL sources.yaml cites.
  */
-const LISTING_URL = "https://www.congreso.es/es/opendata/diputados";
+export const LISTING_URL = "https://www.congreso.es/es/opendata/diputados";
 
 /**
  * congreso.es sits behind a bot protection that answers HTTP 403 to Deno's
@@ -26,7 +26,7 @@ const LISTING_URL = "https://www.congreso.es/es/opendata/diputados";
  * Sec-Fetch headers, over HTTP/2 (curl's default). Both requests are
  * therefore made with curl (requestTextWithCurl), with these headers.
  */
-const HEADERS = {
+export const HEADERS = {
   "User-Agent":
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
   Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",

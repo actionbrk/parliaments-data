@@ -10,7 +10,7 @@ import {
   tally,
 } from "./fetcher.ts";
 
-const ENDPOINT = "https://dati.camera.it/sparql";
+export const ENDPOINT = "https://dati.camera.it/sparql";
 
 /**
  * One row per sitting deputy: one whose mandate (mandatoCamera) has no end

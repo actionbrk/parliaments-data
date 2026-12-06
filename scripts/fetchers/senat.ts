@@ -9,7 +9,7 @@ import {
   tally,
 } from "./fetcher.ts";
 
-const API_URL = "https://www.senat.fr/api-senat/senateurs.json";
+export const API_URL = "https://www.senat.fr/api-senat/senateurs.json";
 
 interface Senateur {
   groupe: { code: string; libelle: string } | null;

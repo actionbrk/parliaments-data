@@ -11,7 +11,7 @@ import {
 } from "./fetcher.ts";
 
 /** The service sources.yaml cites; the queries below are built on it. */
-const SERVICE_URL = "https://ws.parlament.ch/odata.svc/";
+export const SERVICE_URL = "https://ws.parlament.ch/odata.svc/";
 
 /** Council 1 is the National Council, 2 the Council of States. */
 export type Council = 1 | 2;

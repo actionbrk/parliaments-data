@@ -12,7 +12,7 @@ import {
   tally,
 } from "./fetcher.ts";
 
-const OPEN_DATA_URL = "https://www.bundestag.de/services/opendata";
+export const OPEN_DATA_URL = "https://www.bundestag.de/services/opendata";
 
 /** The archive's address changes with each version: it is found on this page. */
 export function findArchiveUrl(html: string): string {

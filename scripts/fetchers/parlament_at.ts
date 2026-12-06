@@ -16,7 +16,7 @@ import {
   tally,
 } from "./fetcher.ts";
 
-const API_URL =
+export const API_URL =
   "https://www.parlament.gv.at/Filter/api/filter/data/409?1=1&showAll=true&export=true";
 
 /**
