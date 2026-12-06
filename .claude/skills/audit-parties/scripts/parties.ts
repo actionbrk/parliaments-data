@@ -47,12 +47,13 @@ const PARTY_FACTS = {
 const WIKIDATA_SPARQL = "https://query.wikidata.org/sparql";
 
 /**
- * The Party Facts datasets the Parliaments app joins on partyfacts_id (CHES
- * goes through its own curated ches_id there): changing a party's id changes
- * which of their rows it shows.
+ * The Party Facts datasets the Parliaments app joins on partyfacts_id:
+ * changing a party's id changes which of their rows it shows. CHES is not
+ * among them: the app links it through its own curated ches_id, which it
+ * fills from Party Facts only for a party it creates, so a new id leaves it
+ * unchanged.
  */
 const READ_BY_APP: Record<string, string> = {
-  ches: "CHES",
   gps: "GPS 2019",
   populist: "PopuList",
   wptags: "Wikipedia tags",
