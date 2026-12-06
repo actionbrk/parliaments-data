@@ -40,7 +40,7 @@ groups:
   - id: les-engages
     name: Les Engagés
     abbreviation: Les Engagés
-    color: "#F4761A"
+    color: "#02E5D2"
     seats: 15
     parties: [les-engages]
     parties_source: https://www.lachambre.be/site/wwwcfm/flwb/lastpdf.cfm?lang=F&dossierID=3

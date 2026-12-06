@@ -37,6 +37,13 @@ parties:
     color: "#00B7B2"
     partyfacts_id: 5856
 
+  # Founded in April 2026 by the seven members of the Groep Markuszower, who
+  # left the PVV.
+  - id: dna
+    name: De Nederlandse Alliantie
+    abbreviation: DNA
+    color: "#374051"
+
   - id: fvd
     name: Forum voor Democratie
     abbreviation: FVD

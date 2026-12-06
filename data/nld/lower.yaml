@@ -61,13 +61,16 @@ groups:
     parties: [fvd]
     parties_source: https://www.tweedekamer.nl/kamerleden_en_commissies/fracties
 
-  # Members who left the PVV: a group of its own, tied to no party.
+  # The seven members who left the PVV in January 2026. They founded De
+  # Nederlandse Alliantie in April; the Kamer still names the group after its
+  # leader.
   - id: markuszower
     name: Groep Markuszower
     abbreviation: Groep Markuszower
     color: "#8D949A"
     seats: 7
-    parties: []
+    parties: [dna]
+    parties_source: https://www.parlement.com/de-nederlandse-alliantie
 
   - id: bbb
     name: BoerBurgerBeweging

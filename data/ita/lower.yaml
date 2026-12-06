@@ -46,6 +46,9 @@ groups:
     parties: [m5s]
     parties_source: https://www.camera.it/leg19/46
 
+  # Political components: Futuro Nazionale (Vannacci) 9, Minoranze
+  # linguistiche 4, +Europa 3, Sud chiama Nord 3, and 9 deputies in none: no
+  # party makes up the group.
   - id: misto
     name: Misto
     abbreviation: MISTO

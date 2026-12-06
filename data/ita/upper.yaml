@@ -74,9 +74,12 @@ groups:
     parties: [svp, campobase]
     parties_source: https://it.wikipedia.org/wiki/Per_le_Autonomie
 
+  # Sud chiama Nord, a Sicilian party, joined through one senator, Raffaele De
+  # Rosa, in November 2026: a local party with a single member, it is not
+  # listed.
   - id: nm
-    name: Civici d'Italia-UDC-Noi Moderati (Noi con l'Italia, Coraggio Italia, Italia al Centro)-MAIE-Centro Popolare
-    abbreviation: Cd'I-UDC-NM (NcI, CI, IaC)-MAIE-CP
+    name: Civici d'Italia - UDC - Noi Moderati (Noi con l'Italia, Coraggio Italia, Italia al Centro) - MAIE - Centro Popolare - Sud chiama Nord
+    abbreviation: Cd'I-UDC-NM (NcI, CI, IaC)-MAIE-CP-SCN
     color: "#2149A7"
     seats: 8
     parties: [nm, udc, maie]

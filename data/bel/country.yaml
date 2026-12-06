@@ -30,7 +30,7 @@ parties:
   - id: les-engages
     name: Les Engagés
     abbreviation: Les Engagés
-    color: "#F4761A"
+    color: "#02E5D2"
     partyfacts_id: 633
 
   - id: mr

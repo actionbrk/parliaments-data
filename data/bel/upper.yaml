@@ -56,7 +56,7 @@ groups:
   - id: les-engages
     name: Les Engagés
     abbreviation: Les Engagés
-    color: "#F4761A"
+    color: "#02E5D2"
     seats: 5
     parties: [les-engages]
     parties_source: https://www.senate.be/www/?MIval=/WieIsWie/Samenstelling&LANG=fr

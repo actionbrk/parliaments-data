@@ -81,9 +81,10 @@ groups:
     parties: [hz]
     parties_source: https://data.assemblee-nationale.fr/acteurs/deputes-en-exercice
 
-  # Independents, regionalists and centrists, who attach to a dozen parties
-  # (Régions et peuples solidaires 11, the UDI's funding vehicle 6...): none
-  # makes up the group.
+  # Independents, regionalists and centrists. Most attach for funding to
+  # Régions et peuples solidaires (13), a vehicle for regionalist and overseas
+  # parties, or to the UDI's (7), the others to local parties: none makes up
+  # the group.
   - id: liot
     name: Libertés, Indépendants, Outre-mer et Territoires
     abbreviation: LIOT
@@ -91,7 +92,7 @@ groups:
     seats: 23
     parties: []
 
-  # 9 attach to the PCF, the Gauche républicaine et socialiste's leader
+  # 10 attach to the PCF, the Gauche républicaine et socialiste's leader
   # Emmanuel Maurel among them; the others to overseas parties.
   - id: gdr
     name: Gauche Démocrate et Républicaine
