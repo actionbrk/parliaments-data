@@ -4,7 +4,7 @@ name_local: Assemblée nationale
 seats: 577
 vacant: 3
 source: datan
-updated: 2026-11-04
+updated: 2026-12-06
 groups:
   - id: rn
     name: Rassemblement National
@@ -48,7 +48,7 @@ groups:
     name: Droite Républicaine
     abbreviation: DR
     color: "#8CB0DC"
-    seats: 47
+    seats: 46
     parties: [lr]
     parties_source: https://data.assemblee-nationale.fr/acteurs/deputes-en-exercice
 
@@ -88,7 +88,7 @@ groups:
     name: Libertés, Indépendants, Outre-mer et Territoires
     abbreviation: LIOT
     color: "#FFD96F"
-    seats: 23
+    seats: 24
     parties: []
 
   # 9 attach to the PCF, the Gauche républicaine et socialiste's leader
