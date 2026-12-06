@@ -103,7 +103,7 @@ groups:
 
   - id: uddplr
     name: Union des droites pour la République
-    abbreviation: UDDPLR
+    abbreviation: UDR
     color: "#3367A7"
     seats: 17
     parties: [udr]

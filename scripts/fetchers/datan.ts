@@ -55,6 +55,9 @@ export const datan: Fetcher = {
     HOR: "hor",
     LIOT: "liot",
     GDR: "gdr",
+    // The source has abbreviated the UDR group both ways: UDR, UDDPLR from
+    // August 2026, UDR again from November.
+    UDR: "uddplr",
     UDDPLR: "uddplr",
     NI: "ni",
   },

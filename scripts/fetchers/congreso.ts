@@ -5,8 +5,8 @@
  */
 import {
   type Fetcher,
-  requestJson,
-  requestText,
+  parseJson,
+  requestTextWithCurl,
   type SourceGroup,
   tally,
 } from "./fetcher.ts";
@@ -19,10 +19,21 @@ import {
  */
 const LISTING_URL = "https://www.congreso.es/es/opendata/diputados";
 
-/** congreso.es answers HTTP 403 to requests without a browser-like User-Agent. */
+/**
+ * congreso.es sits behind a bot protection that answers HTTP 403 to Deno's
+ * fetch whatever its headers, and to curl unless the request reads like a
+ * browser opening the page: a browser's User-Agent, Accept-Language and
+ * Sec-Fetch headers, over HTTP/2 (curl's default). Both requests are
+ * therefore made with curl (requestTextWithCurl), with these headers.
+ */
 const HEADERS = {
   "User-Agent":
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "es-ES,es;q=0.9",
+  "Sec-Fetch-Dest": "document",
+  "Sec-Fetch-Mode": "navigate",
+  "Sec-Fetch-Site": "none",
 };
 
 interface Diputado {
@@ -68,10 +79,10 @@ export const congreso: Fetcher = {
     "Grupo Parlamentario Vasco (EAJ-PNV)": "pnv",
   },
   async read() {
-    const listing = await requestText(LISTING_URL, { headers: HEADERS });
+    const listing = await requestTextWithCurl(LISTING_URL, HEADERS);
     const url = findExportUrl(listing);
     return countDeputies(
-      await requestJson(url, { headers: HEADERS }) as Diputado[],
+      parseJson(url, await requestTextWithCurl(url, HEADERS)) as Diputado[],
     );
   },
 };
