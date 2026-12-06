@@ -1,6 +1,6 @@
 # parliaments-data
 
-Open, versioned data on the composition of national parliaments: how many seats each parliamentary group holds in each chamber, which parties those groups are made of, and where the numbers come from.
+Open data on the current composition of national parliaments: how many seats each parliamentary group holds in each chamber, which parties those groups are made of, and where the numbers come from.
 
 Every change is a commit, so the history of a chamber is the history of its file: `git log -p data/fra/lower.yaml`.
 

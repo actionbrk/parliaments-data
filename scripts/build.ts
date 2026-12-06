@@ -163,6 +163,11 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       escapeHtml(repoUrl)
     }">Source repository</a>, where corrections are welcome.`
     : "";
+  const history = repoUrl
+    ? ` Earlier states are kept in <a href="${
+      escapeHtml(`${repoUrl}/commits/main/data`)
+    }">the repository's history</a>.`
+    : "";
 
   return `<!doctype html>
 <html lang="en">
@@ -170,7 +175,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>parliaments-data</title>
-    <meta name="description" content="Open, versioned data on the composition of national parliaments, by parliamentary group.">
+    <meta name="description" content="Open data on the current composition of national parliaments, by parliamentary group.">
     <style>
       :root {
         color-scheme: light dark;
@@ -208,7 +213,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
   </head>
   <body>
     <h1>parliaments-data</h1>
-    <p>Open, versioned data on the composition of national parliaments: how many seats each parliamentary group holds, which parties those groups are made of, and where the numbers come from.</p>
+    <p>Open data on the current composition of national parliaments: how many seats each parliamentary group holds, which parties those groups are made of, and where the numbers come from. Most chambers are read daily from their parliament's open data, and every change is reviewed before it is published here.${history}</p>
 
     <h2>Data</h2>
     <p><a href="v1/parliaments.json"><code>v1/parliaments.json</code></a> holds every chamber below, its groups and their parties, and the source of each seat count, in one JSON document. Built${commit} on ${
