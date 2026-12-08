@@ -36,12 +36,12 @@ Chambers with a fetcher (`scripts/fetchers/mod.ts`) get a pull request on their 
        name: Partido Popular
        abbreviation: PP
        color: "#1D84CE"
-       partyfacts_id: 441
+       polpal_id: 441
    ```
 
    - `id`: the abbreviation in lowercase ASCII, words joined by hyphens (`EH Bildu` → `eh-bildu`, `ÖVP` → `oevp`);
    - `color`: the party's colour, as `#RRGGBB`, taken from its [Wikidata](https://www.wikidata.org/) item's "sRGB colour hex triplet" ([P465](https://www.wikidata.org/wiki/Property:P465)), the preferred one when there are several. Wikidata is CC0, so its colours can be reused here. If it gives the party none, use the colour of the group the party alone makes up and say so in a comment above the party;
-   - `partyfacts_id`: look the party up on [Party Facts](https://partyfacts.herokuapp.com/). Leave it out if the party is not there. It is the party's only link to other datasets (expert surveys and the like): Party Facts maps it to their ids, so do not add those ids here.
+   - `polpal_id`: look the party up in its country's list on [PolPaL](https://polpal.org/data/countries) (Political Party Links), and take the id of the party as it is now. PolPaL often keeps a party apart from the one it succeeded (NEOS, 1970, from the Liberales Forum, 605; Les Républicains, 8168, from the UMP, 1595): an entity's page, `https://polpal.org/data/entities/<id>`, gives the years it appears in datasets. Leave the id out if the party is not there; when PolPaL lists something it could be mistaken for, such as a list the party ran as, say so in a comment above the party. It is the party's only link to other datasets (expert surveys and the like): PolPaL maps it to their ids, so do not add those ids here.
 3. **The chamber.** Create `lower.yaml` and `upper.yaml`, or `unicameral.yaml` for a single-chamber parliament:
 
    ```yaml

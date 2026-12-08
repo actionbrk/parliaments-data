@@ -20,7 +20,7 @@ const DATASET: Dataset = {
         name: "Party A",
         abbreviation: "A",
         color: "#000000",
-        partyfacts_id: 1,
+        polpal_id: 1,
       }],
     },
     chambers: [{
@@ -67,6 +67,18 @@ Deno.test("parties carry their colour, as groups do", () => {
   const country = toPublicDataset(DATASET, META).countries[0];
   assertEquals(country.parties[0].color, "#000000");
   assertEquals(country.chambers[0].groups[0].color, "#000000");
+});
+
+Deno.test("parties carry their PolPaL id", () => {
+  const party = toPublicDataset(DATASET, META).countries[0].parties[0];
+  assertEquals(party.polpal_id, 1);
+});
+
+Deno.test("v1 keeps the Party Facts ids it published, and gives new parties none", () => {
+  const party = (partyfactsIds: Record<string, number>) =>
+    toPublicDataset(DATASET, META, partyfactsIds).countries[0].parties[0];
+  assertEquals(party({ "xyz/a": 7 }).partyfacts_id, 7);
+  assert(!JSON.stringify(party({ "abc/a": 7 })).includes("partyfacts_id"));
 });
 
 Deno.test("a group carries the source of its link to its parties", () => {

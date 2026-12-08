@@ -21,6 +21,9 @@ import {
   summarize,
   validateRepository,
 } from "./validate.ts";
+import frozenPartyfactsIds from "./v1_partyfacts_ids.json" with {
+  type: "json",
+};
 
 /**
  * Version of the JSON format, also in its URL (/v1/). Within a version,
@@ -28,6 +31,22 @@ import {
  * new version, published next to the old one.
  */
 export const FORMAT_VERSION = 1;
+
+/**
+ * Party Facts ids, by "<country>/<party>", as /v1/ published them until
+ * parties were linked to PolPaL instead (polpal_id, in country.yaml). /v1/
+ * keeps them in `partyfacts_id` for the programs that read it, the Parliaments
+ * app's sync among them; they are no longer updated, and a party added since
+ * has none. A /v2/ will drop the field.
+ */
+export const V1_PARTYFACTS_IDS: Readonly<Record<string, number>> =
+  frozenPartyfactsIds;
+
+/** A party as in its country file, plus the Party Facts id /v1/ still carries. */
+export interface PublicParty extends Party {
+  /** Frozen: see V1_PARTYFACTS_IDS. */
+  partyfacts_id?: number;
+}
 
 /** A group as in its chamber file; toPublicDataset sets its keys' order. */
 export type PublicGroup = Group;
@@ -47,7 +66,7 @@ export interface PublicChamber {
 export interface PublicCountry {
   code: string;
   name: string;
-  parties: Party[];
+  parties: PublicParty[];
   chambers: PublicChamber[];
 }
 
@@ -68,6 +87,7 @@ export interface PublicDataset {
 export function toPublicDataset(
   dataset: Dataset,
   meta: { commit: string | null; generatedAt: Date },
+  partyfactsIds: Readonly<Record<string, number>> = V1_PARTYFACTS_IDS,
 ): PublicDataset {
   return {
     version: FORMAT_VERSION,
@@ -89,7 +109,8 @@ export function toPublicDataset(
         name: party.name,
         abbreviation: party.abbreviation,
         color: party.color,
-        partyfacts_id: party.partyfacts_id,
+        polpal_id: party.polpal_id,
+        partyfacts_id: partyfactsIds[`${code}/${party.id}`],
       })),
       chambers: chambers.map(({ type, chamber }) => ({
         type,

@@ -11,7 +11,7 @@ parties:
     name: Party A
     abbreviation: A
     color: "#000000"
-    partyfacts_id: 1
+    polpal_id: 1
 `;
 
 const CHAMBER = `name: Assembly
@@ -130,21 +130,29 @@ Deno.test("group ids are unique within a chamber", async () => {
   assertMatch(problem.message, /group id "a" is used twice/);
 });
 
-Deno.test("a Party Facts id belongs to a single party", async () => {
+Deno.test("a PolPaL id belongs to a single party", async () => {
   const problems = await validate({
     ...VALID,
     "data/xyz/country.yaml": `${COUNTRY}  - id: b
     name: Party B
     abbreviation: B
     color: "#FFFFFF"
-    partyfacts_id: 1
+    polpal_id: 1
 `,
   });
   assertEquals(problems.length, 1);
   assertMatch(
     problems[0].message,
-    /partyfacts_id 1 is already given to data\/xyz: a/,
+    /polpal_id 1 is already given to data\/xyz: a/,
   );
+});
+
+Deno.test("parties are linked through PolPaL, no longer Party Facts", async () => {
+  const [problem, ...rest] = await validate(
+    edit("data/xyz/country.yaml", "polpal_id: 1", "partyfacts_id: 1"),
+  );
+  assertEquals(rest, []);
+  assertMatch(problem.message, /unknown property "partyfacts_id"/);
 });
 
 Deno.test("a party has a hex colour", async () => {

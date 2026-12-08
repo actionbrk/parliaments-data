@@ -40,7 +40,7 @@ export interface Party {
   name: string;
   abbreviation: string;
   color: string;
-  partyfacts_id?: number;
+  polpal_id?: number;
 }
 
 export interface Country {
@@ -393,8 +393,8 @@ export async function validateRepository(
     dataset.sources = sourcesFile.value.sources;
   }
 
-  // A Party Facts id names one party, wherever it is listed.
-  const partyfactsIds = new Map<number, string>();
+  // A PolPaL id names one party, wherever it is listed.
+  const polpalIds = new Map<number, string>();
   const maxDate = latestDate(now);
 
   for (const entry of await listDir(root, "data")) {
@@ -455,18 +455,18 @@ export async function validateRepository(
       checkUniqueIds(countryFile, parties, ["parties"], "party", problems);
 
       parties.forEach((party, index) => {
-        const id = party.partyfacts_id;
+        const id = party.polpal_id;
         if (id === undefined) return;
-        const previous = partyfactsIds.get(id);
+        const previous = polpalIds.get(id);
         if (previous) {
           problems.push(
             countryFile.problem(
-              ["parties", index, "partyfacts_id"],
-              `partyfacts_id ${id} is already given to ${previous}`,
+              ["parties", index, "polpal_id"],
+              `polpal_id ${id} is already given to ${previous}`,
             ),
           );
         } else {
-          partyfactsIds.set(id, `${dir}: ${party.id}`);
+          polpalIds.set(id, `${dir}: ${party.id}`);
         }
       });
     }
