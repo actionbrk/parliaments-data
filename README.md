@@ -58,11 +58,11 @@ A few rules hold everywhere:
 
 Every change merged into `main` is validated, then published as a single JSON document:
 
-**https://actionbrk.github.io/parliaments-data/v1/parliaments.json**
+**https://actionbrk.github.io/parliaments-data/v2/parliaments.json**
 
 ```
 {
-  "version": 1,                         format version, also in the URL
+  "version": 2,                         format version, also in the URL
   "commit": "4f7cb2e…",                 the commit of this repository it was built from
   "generated_at": "2026-11-03T14:32:00.000Z",
   "sources": [ … ],                     as in data/sources.yaml
@@ -86,7 +86,7 @@ Every change merged into `main` is validated, then published as a single JSON do
 }
 ```
 
-Fields are named as in the YAML files, but for one: each party also carries the `partyfacts_id` it was published with before parties were linked to PolPaL, for the programs that read it. It is no longer updated, a party added since has none, and `/v2/` will drop it: use `polpal_id`. Within `/v1/`, fields are only ever added: removing one or changing its meaning publishes a `/v2/` next to it. To know whether anything changed since you last read it, compare `commit`. GitHub Pages may take about ten minutes to serve a new version after a merge.
+Fields are named as in the YAML files. Within a version, fields are only ever added: removing one or changing its meaning publishes a new version, under its own URL. `/v2/` replaced `/v1/` when parties were linked to other datasets through PolPaL rather than Party Facts: each party carries its `polpal_id` where `/v1/` carried a `partyfacts_id`, and `/v1/` is no longer published. To know whether anything changed since you last read it, compare `commit`. GitHub Pages may take about ten minutes to serve a new version after a merge.
 
 ## Updates
 

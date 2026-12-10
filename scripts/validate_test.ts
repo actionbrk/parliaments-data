@@ -147,14 +147,6 @@ Deno.test("a PolPaL id belongs to a single party", async () => {
   );
 });
 
-Deno.test("parties are linked through PolPaL, no longer Party Facts", async () => {
-  const [problem, ...rest] = await validate(
-    edit("data/xyz/country.yaml", "polpal_id: 1", "partyfacts_id: 1"),
-  );
-  assertEquals(rest, []);
-  assertMatch(problem.message, /unknown property "partyfacts_id"/);
-});
-
 Deno.test("a party has a hex colour", async () => {
   const [missing, ...rest] = await validate(
     edit("data/xyz/country.yaml", '    color: "#000000"\n', ""),

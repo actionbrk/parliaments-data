@@ -1,7 +1,7 @@
 name: Publish
 
 # Builds dist/ from main and publishes it on GitHub Pages: the JSON document
-# other programs read (v1/parliaments.json) and a landing page.
+# other programs read (v2/parliaments.json) and a landing page.
 
 on:
   push:

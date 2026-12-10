@@ -52,7 +52,7 @@ const META = {
 
 Deno.test("the JSON document carries its version, commit and build time", () => {
   const data = toPublicDataset(DATASET, META);
-  assertEquals(data.version, 1);
+  assertEquals(data.version, 2);
   assertEquals(data.commit, META.commit);
   assertEquals(data.generated_at, "2026-11-03T12:00:00.000Z");
 });
@@ -74,13 +74,6 @@ Deno.test("parties carry their PolPaL id", () => {
   assertEquals(party.polpal_id, 1);
 });
 
-Deno.test("v1 keeps the Party Facts ids it published, and gives new parties none", () => {
-  const party = (partyfactsIds: Record<string, number>) =>
-    toPublicDataset(DATASET, META, partyfactsIds).countries[0].parties[0];
-  assertEquals(party({ "xyz/a": 7 }).partyfacts_id, 7);
-  assert(!JSON.stringify(party({ "abc/a": 7 })).includes("partyfacts_id"));
-});
-
 Deno.test("a group carries the source of its link to its parties", () => {
   const group = toPublicDataset(DATASET, META).countries[0].chambers[0]
     .groups[0];
@@ -98,7 +91,7 @@ Deno.test("the landing page links the JSON and escapes what it shows", () => {
     toPublicDataset(DATASET, META),
     "https://github.com/owner/parliaments-data",
   );
-  assertStringIncludes(page, '<a href="v1/parliaments.json">');
+  assertStringIncludes(page, '<a href="v2/parliaments.json">');
   assertStringIncludes(page, "<code>4f7cb2e</code>");
   assertStringIncludes(page, "Official &lt;open&gt; data");
   assertStringIncludes(

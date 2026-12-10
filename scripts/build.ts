@@ -1,7 +1,7 @@
 /**
  * Builds the site GitHub Pages serves, into dist/:
  *
- * - dist/v1/parliaments.json: everything under data/ in one JSON document,
+ * - dist/v2/parliaments.json: everything under data/ in one JSON document,
  *   the format other programs read (the Parliaments app's sync among them);
  * - dist/index.html: a short page pointing at it, listing the chambers.
  *
@@ -21,32 +21,19 @@ import {
   summarize,
   validateRepository,
 } from "./validate.ts";
-import frozenPartyfactsIds from "./v1_partyfacts_ids.json" with {
-  type: "json",
-};
 
 /**
- * Version of the JSON format, also in its URL (/v1/). Within a version,
+ * Version of the JSON format, also in its URL (/v2/). Within a version,
  * fields are only ever added; removing a field or changing its meaning means a
- * new version, published next to the old one.
+ * new version, under its own URL. Version 2 replaced version 1 when parties
+ * were linked to other datasets through PolPaL rather than Party Facts: it
+ * carries `polpal_id` where version 1 carried `partyfacts_id`, and version 1 is
+ * no longer published.
  */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
-/**
- * Party Facts ids, by "<country>/<party>", as /v1/ published them until
- * parties were linked to PolPaL instead (polpal_id, in country.yaml). /v1/
- * keeps them in `partyfacts_id` for the programs that read it, the Parliaments
- * app's sync among them; they are no longer updated, and a party added since
- * has none. A /v2/ will drop the field.
- */
-export const V1_PARTYFACTS_IDS: Readonly<Record<string, number>> =
-  frozenPartyfactsIds;
-
-/** A party as in its country file, plus the Party Facts id /v1/ still carries. */
-export interface PublicParty extends Party {
-  /** Frozen: see V1_PARTYFACTS_IDS. */
-  partyfacts_id?: number;
-}
+/** A party as in its country file; toPublicDataset sets its keys' order. */
+export type PublicParty = Party;
 
 /** A group as in its chamber file; toPublicDataset sets its keys' order. */
 export type PublicGroup = Group;
@@ -87,7 +74,6 @@ export interface PublicDataset {
 export function toPublicDataset(
   dataset: Dataset,
   meta: { commit: string | null; generatedAt: Date },
-  partyfactsIds: Readonly<Record<string, number>> = V1_PARTYFACTS_IDS,
 ): PublicDataset {
   return {
     version: FORMAT_VERSION,
@@ -110,7 +96,6 @@ export function toPublicDataset(
         abbreviation: party.abbreviation,
         color: party.color,
         polpal_id: party.polpal_id,
-        partyfacts_id: partyfactsIds[`${code}/${party.id}`],
       })),
       chambers: chambers.map(({ type, chamber }) => ({
         type,
@@ -237,7 +222,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
     <p>Open data on the current composition of national parliaments: how many seats each parliamentary group holds, which parties those groups are made of, and where the numbers come from. Most chambers are read daily from their parliament's open data, and every change is reviewed before it is published here.${history}</p>
 
     <h2>Data</h2>
-    <p><a href="v1/parliaments.json"><code>v1/parliaments.json</code></a> holds every chamber below, its groups and their parties, and the source of each seat count, in one JSON document. Built${commit} on ${
+    <p><a href="v${FORMAT_VERSION}/parliaments.json"><code>v${FORMAT_VERSION}/parliaments.json</code></a> holds every chamber below, its groups and their parties, and the source of each seat count, in one JSON document. Built${commit} on ${
     escapeHtml(data.generated_at.slice(0, 10))
   }.</p>
 
