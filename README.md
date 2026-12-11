@@ -47,7 +47,7 @@ groups:
 
 A few rules hold everywhere:
 
-- **Seats belong to parliamentary groups, not to parties.** A group lists the parties it is made of: several (the Swiss UDC group gathers four), one, or none (non-attached members). Parties are linked to other datasets through their [Party Facts](https://partyfacts.herokuapp.com/) id alone: Party Facts maps it to the ids of expert surveys, election datasets and the like.
+- **Seats belong to parliamentary groups, not to parties.** A group lists the parties it is made of: several (the Swiss UDC group gathers four), one, or none (non-attached members). Parties are linked to other datasets through their [PolPaL](https://polpal.org/) (Political Party Links) id alone: PolPaL maps it to the ids of expert surveys, election datasets and the like, year by year, so that a survey of the UMP stays with the UMP and one of Les Républicains, its successor, with Les Républicains.
 - **Every link between a group and its parties names its source**, in `parties_source`: see [Linking a group to its parties](CONTRIBUTING.md#linking-a-group-to-its-parties).
 - **Groups and parties each have a colour.** A group's colour draws its seats; a party's, taken from [Wikidata](https://www.wikidata.org/wiki/Property:P465), shows the party on its own: on a chart of party positions, say, or within a group that gathers several.
 - **Ids never change once published.** A renamed group keeps its id; a new group gets a new one. Downstream users rely on them to follow a group over time.
@@ -58,11 +58,11 @@ A few rules hold everywhere:
 
 Every change merged into `main` is validated, then published as a single JSON document:
 
-**https://actionbrk.github.io/parliaments-data/v1/parliaments.json**
+**https://actionbrk.github.io/parliaments-data/v2/parliaments.json**
 
 ```
 {
-  "version": 1,                         format version, also in the URL
+  "version": 2,                         format version, also in the URL
   "commit": "4f7cb2e…",                 the commit of this repository it was built from
   "generated_at": "2026-11-03T14:32:00.000Z",
   "sources": [ … ],                     as in data/sources.yaml
@@ -86,7 +86,7 @@ Every change merged into `main` is validated, then published as a single JSON do
 }
 ```
 
-Fields are named as in the YAML files. Within `/v1/`, fields are only ever added: removing one or changing its meaning publishes a `/v2/` next to it. To know whether anything changed since you last read it, compare `commit`. GitHub Pages may take about ten minutes to serve a new version after a merge.
+Fields are named as in the YAML files. Within a version, fields are only ever added: removing one or changing its meaning publishes a new version, under its own URL. `/v2/` replaced `/v1/` when parties were linked to other datasets through PolPaL rather than Party Facts: each party carries its `polpal_id` where `/v1/` carried a `partyfacts_id`, and `/v1/` is no longer published. To know whether anything changed since you last read it, compare `commit`. GitHub Pages may take about ten minutes to serve a new version after a merge.
 
 ## Updates
 

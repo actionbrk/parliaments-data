@@ -1,7 +1,7 @@
 /**
  * Builds the site GitHub Pages serves, into dist/:
  *
- * - dist/v1/parliaments.json: everything under data/ in one JSON document,
+ * - dist/v2/parliaments.json: everything under data/ in one JSON document,
  *   the format other programs read (the Parliaments app's sync among them);
  * - dist/index.html: a short page pointing at it, listing the chambers.
  *
@@ -23,11 +23,17 @@ import {
 } from "./validate.ts";
 
 /**
- * Version of the JSON format, also in its URL (/v1/). Within a version,
+ * Version of the JSON format, also in its URL (/v2/). Within a version,
  * fields are only ever added; removing a field or changing its meaning means a
- * new version, published next to the old one.
+ * new version, under its own URL. Version 2 replaced version 1 when parties
+ * were linked to other datasets through PolPaL rather than Party Facts: it
+ * carries `polpal_id` where version 1 carried `partyfacts_id`, and version 1 is
+ * no longer published.
  */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
+
+/** A party as in its country file; toPublicDataset sets its keys' order. */
+export type PublicParty = Party;
 
 /** A group as in its chamber file; toPublicDataset sets its keys' order. */
 export type PublicGroup = Group;
@@ -47,7 +53,7 @@ export interface PublicChamber {
 export interface PublicCountry {
   code: string;
   name: string;
-  parties: Party[];
+  parties: PublicParty[];
   chambers: PublicChamber[];
 }
 
@@ -89,7 +95,7 @@ export function toPublicDataset(
         name: party.name,
         abbreviation: party.abbreviation,
         color: party.color,
-        partyfacts_id: party.partyfacts_id,
+        polpal_id: party.polpal_id,
       })),
       chambers: chambers.map(({ type, chamber }) => ({
         type,
@@ -216,7 +222,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
     <p>Open data on the current composition of national parliaments: how many seats each parliamentary group holds, which parties those groups are made of, and where the numbers come from. Most chambers are read daily from their parliament's open data, and every change is reviewed before it is published here.${history}</p>
 
     <h2>Data</h2>
-    <p><a href="v1/parliaments.json"><code>v1/parliaments.json</code></a> holds every chamber below, its groups and their parties, and the source of each seat count, in one JSON document. Built${commit} on ${
+    <p><a href="v${FORMAT_VERSION}/parliaments.json"><code>v${FORMAT_VERSION}/parliaments.json</code></a> holds every chamber below, its groups and their parties, and the source of each seat count, in one JSON document. Built${commit} on ${
     escapeHtml(data.generated_at.slice(0, 10))
   }.</p>
 

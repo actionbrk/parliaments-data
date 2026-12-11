@@ -39,8 +39,8 @@
           "description": "Hex colour the party is usually shown in: the sRGB colour (P465) of its Wikidata item, the preferred one when there are several. A party Wikidata gives no colour takes that of the group it alone makes up.",
           "allOf": [{ "$ref": "definitions.schema.json#/definitions/color" }]
         },
-        "partyfacts_id": {
-          "description": "The party's id in Party Facts (https://partyfacts.herokuapp.com/), when it has one. It is the only link this repository keeps to other datasets: Party Facts maps it to their own ids (expert surveys, election datasets...).",
+        "polpal_id": {
+          "description": "The party's id in PolPaL, Political Party Links (https://polpal.org/), when it has one: that of the party as it is now, which PolPaL tells apart from the parties it succeeded (NEOS from the Liberales Forum, Les Républicains from the UMP). It is the only link this repository keeps to other datasets: PolPaL maps it to their own ids (expert surveys, election datasets...).",
           "type": "integer",
           "minimum": 1
         }
