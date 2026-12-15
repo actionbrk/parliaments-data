@@ -115,6 +115,8 @@ export const parlamentoPt: Fetcher = {
     BE: "be",
     PAN: "pan",
     JPP: "jpp",
+    // The deputies who belong to no group ("não inscritos").
+    Ninsc: "ninsc",
   },
   async read() {
     const page = findLegislaturePage(await requestText(LISTING_URL));

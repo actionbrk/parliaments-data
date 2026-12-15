@@ -60,6 +60,42 @@ Deno.test("every failure to read a source names its URL", async () => {
       `${url} answered HTTP 403`,
     );
 
+    // A refusal explained in plain text is quoted, its first line only.
+    answer(() =>
+      new Response(
+        "  Endpoint temporarily suspended for maintenance.\nWrite to us.\n",
+        {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        },
+      )
+    );
+    const maintenance = await assertRejects(() => requestJson(url), Error);
+    assertEquals(
+      maintenance.message,
+      `${url} answered HTTP 503: Endpoint temporarily suspended for maintenance.`,
+    );
+
+    // An error page is not: it has nothing short to say.
+    answer(() =>
+      new Response("<!DOCTYPE html><title>Service Unavailable</title>", {
+        status: 503,
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      })
+    );
+    const page = await assertRejects(() => requestJson(url), Error);
+    assertEquals(page.message, `${url} answered HTTP 503`);
+
+    // Nor is a long explanation in full.
+    answer(() =>
+      new Response("x".repeat(500), {
+        status: 429,
+        headers: { "Content-Type": "text/plain" },
+      })
+    );
+    const long = await assertRejects(() => requestJson(url), Error);
+    assertEquals(long.message, `${url} answered HTTP 429: ${"x".repeat(200)}…`);
+
     // The connection drops while the body is read.
     answer(() =>
       new Response(

@@ -3,7 +3,7 @@ name: Assembly of the Republic
 name_local: Assembleia da República
 seats: 230
 source: parlamento-pt-opendata
-updated: 2026-11-05
+updated: 2026-12-11
 groups:
   - id: psd
     name: Partido Social Democrata
@@ -17,7 +17,7 @@ groups:
     name: Chega
     abbreviation: CH
     color: "#222256"
-    seats: 60
+    seats: 59
     parties: [chega]
     parties_source: https://www.parlamento.pt/DeputadoGP/Paginas/GruposParlamentaresI.aspx
 
@@ -84,3 +84,13 @@ groups:
     seats: 1
     parties: [pan]
     parties_source: https://www.parlamento.pt/DeputadoGP/Paginas/GruposParlamentaresI.aspx
+
+  # Bruno Nunes (Lisboa), elected for Chega, has sat outside its group since
+  # 11 December 2026: the Assembly lists him as a non-attached deputy
+  # ("deputado não inscrito").
+  - id: ninsc
+    name: Deputados não inscritos
+    abbreviation: NINSC
+    color: "#8D949A"
+    seats: 1
+    parties: []
