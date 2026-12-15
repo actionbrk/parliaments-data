@@ -86,9 +86,35 @@ function unreadable(url: string, error: unknown): Unreadable {
   return new Unreadable(`${url} could not be read (${message}${cause})`, true);
 }
 
+/** The most of a source's explanation an error quotes. */
+const MAX_EXPLANATION = 200;
+
+/**
+ * What a source that refused a request says about it, when it says it in
+ * plain text: the first line, such as the maintenance notice dati.camera.it
+ * answers with while its SPARQL endpoint is down. An HTML error page is left
+ * out, having nothing short to quote. "" when there is nothing to add.
+ */
+async function explanation(response: Response): Promise<string> {
+  const type = response.headers.get("Content-Type") ?? "";
+  if (!type.toLowerCase().startsWith("text/plain")) {
+    await response.body?.cancel();
+    return "";
+  }
+  const text = await response.text().catch(() => "");
+  const line = text.trim().split("\n")[0].trim();
+  if (!line) return "";
+  const quoted = line.length > MAX_EXPLANATION
+    ? `${line.slice(0, MAX_EXPLANATION)}…`
+    : line;
+  return `: ${quoted}`;
+}
+
 /**
  * The body of `url`, read with `read`, failing on any answer but a 2xx and on
- * a source that hangs. Every failure, the body's included, names the URL.
+ * a source that hangs. Every failure, the body's included, names the URL; a
+ * refusal also quotes what the source says about it, when it says it in plain
+ * text.
  */
 async function requestOnce<T>(
   url: string,
@@ -103,8 +129,9 @@ async function requestOnce<T>(
     throw unreadable(url, error);
   }
   if (!response.ok) {
-    await response.body?.cancel();
-    throw new Error(`${url} answered HTTP ${response.status}`);
+    throw new Error(
+      `${url} answered HTTP ${response.status}${await explanation(response)}`,
+    );
   }
   try {
     return await read(response);
