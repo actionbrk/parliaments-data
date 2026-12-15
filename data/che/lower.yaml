@@ -2,9 +2,8 @@
 name: National Council
 name_local: Conseil national
 seats: 200
-vacant: 1
 source: parlament-ch-odata
-updated: 2026-12-06
+updated: 2026-12-07
 groups:
   - id: udc
     name: Groupe de l'Union démocratique du centre
@@ -34,7 +33,7 @@ groups:
     name: Groupe libéral-radical
     abbreviation: PLR
     color: "#0E52A0"
-    seats: 26
+    seats: 27
     parties: [plr, ldp]
     parties_source: https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'FR'%20and%20Council%20eq%201%20and%20ParlGroupAbbreviation%20eq%20'RL'&$select=LastName,FirstName,ParlGroupAbbreviation,PartyAbbreviation,PartyName&$format=json
 
