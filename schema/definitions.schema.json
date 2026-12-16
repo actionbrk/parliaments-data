@@ -18,6 +18,12 @@
       "type": "string",
       "format": "uri",
       "pattern": "^https?://"
+    },
+    "wikipedia": {
+      "description": "The address of an article on the English Wikipedia, https://en.wikipedia.org/wiki/<Title>, as the article gives it (its canonical link), not that of a redirect to it.",
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://en\\.wikipedia\\.org/wiki/[^?#]+$"
     }
   }
 }

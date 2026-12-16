@@ -62,6 +62,7 @@ export interface Group {
 export interface Chamber {
   name: string;
   name_local?: string;
+  wikipedia: string;
   seats: number;
   vacant?: number;
   source: string;
@@ -120,6 +121,8 @@ const DEFINITION_MESSAGES: Record<Definition, string> = {
     'ids use lowercase ASCII letters, digits and single hyphens (e.g. "lfi-nfp")',
   color: 'must be a hex colour such as "#1D84CE"',
   url: "must be a web address starting with https:// (or http://)",
+  wikipedia:
+    "must be the address of an article on the English Wikipedia, https://en.wikipedia.org/wiki/<Title>",
 };
 
 const ajv = new Ajv({ allErrors: true });
@@ -393,8 +396,9 @@ export async function validateRepository(
     dataset.sources = sourcesFile.value.sources;
   }
 
-  // A PolPaL id names one party, wherever it is listed.
+  // A PolPaL id names one party, wherever it is listed; an article, one chamber.
   const polpalIds = new Map<number, string>();
+  const wikipediaArticles = new Map<string, string>();
   const maxDate = latestDate(now);
 
   for (const entry of await listDir(root, "data")) {
@@ -488,6 +492,18 @@ export async function validateRepository(
 
       const chamber = chamberFile.value;
       chambers.push({ type, chamber });
+
+      const sameArticle = wikipediaArticles.get(chamber.wikipedia);
+      if (sameArticle) {
+        problems.push(
+          chamberFile.problem(
+            ["wikipedia"],
+            `the article ${chamber.wikipedia} is already given to ${sameArticle}`,
+          ),
+        );
+      } else {
+        wikipediaArticles.set(chamber.wikipedia, `${dir}/${type}.yaml`);
+      }
       checkUniqueIds(
         chamberFile,
         chamber.groups,

@@ -26,6 +26,7 @@ A chamber file, abridged:
 ```yaml
 name: National Assembly
 name_local: Assemblée nationale
+wikipedia: https://en.wikipedia.org/wiki/National_Assembly_(France) # its article on the English Wikipedia
 seats: 577
 source: datan # an id from data/sources.yaml
 updated: 2026-09-28 # when these seat counts last changed
@@ -53,6 +54,7 @@ A few rules hold everywhere:
 - **Ids never change once published.** A renamed group keeps its id; a new group gets a new one. Downstream users rely on them to follow a group over time.
 - **A chamber adds up.** Its groups' seats plus `vacant` equal `seats`.
 - **Every chamber names its source**, and every source records its licence or terms of use.
+- **Every chamber links its article on the English Wikipedia**, in `wikipedia`, where to read about it: one article per chamber.
 
 ## Using the data
 
@@ -75,6 +77,7 @@ Every change merged into `main` is validated, then published as a single JSON do
         {
           "type": "lower",              the chamber's file name
           "name": "National Assembly",
+          "wikipedia": "https://en.wikipedia.org/wiki/National_Assembly_(France)",
           "seats": 577,
           "vacant": 0,                  always present, 0 when the file leaves it out
           "groups": [ … ],              as in the chamber file
@@ -113,7 +116,7 @@ Each data file starts with a `# yaml-language-server: $schema=…` comment: edit
 ## Licences
 
 - **Seat counts** stay under the terms of the source they come from, recorded with each source in `data/sources.yaml` (`license`, `license_url`). Reusing them means following those terms, including the credit a source prescribes (`name`).
-- **The rest of `data/`**, i.e. which parties each group is made of, the party list and its links to other datasets, colours and ids, is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): see [LICENSE-DATA.md](LICENSE-DATA.md).
+- **The rest of `data/`**, i.e. which parties each group is made of, the party list and its links to other datasets, the chambers' links to Wikipedia, colours and ids, is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): see [LICENSE-DATA.md](LICENSE-DATA.md).
 - **The code** (`scripts/`, `schema/`, `.github/`) is under the [MIT licence](LICENSE).
 
 ## Contributing

@@ -15,6 +15,7 @@ parties:
 `;
 
 const CHAMBER = `name: Assembly
+wikipedia: https://en.wikipedia.org/wiki/Assembly
 seats: 10
 source: official
 updated: 2026-11-01
@@ -67,7 +68,7 @@ Deno.test("groups must add up to the seat count, vacant seats included", async (
   );
   assertEquals(rest, []);
   assertEquals(problem.file, "data/xyz/unicameral.yaml");
-  assertEquals(problem.line, 2);
+  assertEquals(problem.line, 3);
   assertMatch(problem.message, /10 seats but 9 in groups/);
 
   const withVacancy = edit("data/xyz/unicameral.yaml", "seats: 9", "seats: 8");
@@ -84,7 +85,7 @@ Deno.test("a group can only list parties of its country", async () => {
     edit("data/xyz/unicameral.yaml", "parties: [a]", "parties: [a, b]"),
   );
   assertEquals(rest, []);
-  assertEquals(problem.line, 10);
+  assertEquals(problem.line, 11);
   assertMatch(
     problem.message,
     /party "b" is not listed in data\/xyz\/country.yaml/,
@@ -100,13 +101,13 @@ Deno.test("a group tied to parties says where the link comes from", async () => 
     ),
   );
   assertEquals(rest, []);
-  assertEquals(missing.line, 6);
+  assertEquals(missing.line, 7);
   assertEquals(missing.message, 'groups[0]: missing "parties_source"');
 
   const [invalid] = await validate(
     edit("data/xyz/unicameral.yaml", "https://example.org/members", "members"),
   );
-  assertEquals(invalid.line, 11);
+  assertEquals(invalid.line, 12);
   assertMatch(
     invalid.message,
     /^groups\[0\]\.parties_source: must be a web address/,
@@ -118,7 +119,7 @@ Deno.test("a chamber's source must be listed in sources.yaml", async () => {
     edit("data/xyz/unicameral.yaml", "source: official", "source: wikipedia"),
   );
   assertEquals(rest, []);
-  assertEquals(problem.line, 3);
+  assertEquals(problem.line, 4);
   assertMatch(problem.message, /source "wikipedia" is not listed/);
 });
 
@@ -147,6 +148,46 @@ Deno.test("a PolPaL id belongs to a single party", async () => {
   );
 });
 
+Deno.test("a chamber links its article on the English Wikipedia", async () => {
+  const [missing, ...rest] = await validate(
+    edit(
+      "data/xyz/unicameral.yaml",
+      "wikipedia: https://en.wikipedia.org/wiki/Assembly\n",
+      "",
+    ),
+  );
+  assertEquals(rest, []);
+  assertEquals(missing.line, 1);
+  assertEquals(missing.message, 'missing "wikipedia"');
+
+  const [elsewhere] = await validate(
+    edit("data/xyz/unicameral.yaml", "https://en.", "https://fr."),
+  );
+  assertEquals(elsewhere.line, 2);
+  assertEquals(
+    elsewhere.message,
+    "wikipedia: must be the address of an article on the English Wikipedia, https://en.wikipedia.org/wiki/<Title>",
+  );
+});
+
+Deno.test("an article belongs to a single chamber", async () => {
+  const { "data/xyz/unicameral.yaml": chamber, ...rest } = VALID;
+  const problems = await validate({
+    ...rest,
+    "data/xyz/lower.yaml": chamber,
+    "data/xyz/upper.yaml": chamber,
+  });
+  assertEquals(
+    problems.map(({ file, line, message }) => ({ file, line, message })),
+    [{
+      file: "data/xyz/upper.yaml",
+      line: 2,
+      message:
+        "the article https://en.wikipedia.org/wiki/Assembly is already given to data/xyz/lower.yaml",
+    }],
+  );
+});
+
 Deno.test("a party has a hex colour", async () => {
   const [missing, ...rest] = await validate(
     edit("data/xyz/country.yaml", '    color: "#000000"\n', ""),
@@ -172,8 +213,8 @@ Deno.test("a misspelt property is reported where it is written", async () => {
   assertEquals(
     problems.map(({ line, message }) => ({ line, message })),
     [
-      { line: 6, message: 'groups[0]: missing "seats"' },
-      { line: 9, message: 'groups[0]: unknown property "seat"' },
+      { line: 7, message: 'groups[0]: missing "seats"' },
+      { line: 10, message: 'groups[0]: unknown property "seat"' },
     ],
   );
 });
@@ -239,7 +280,7 @@ Deno.test("YAML syntax errors are reported with their line", async () => {
     edit("data/xyz/unicameral.yaml", "seats: 10\n", "seats: 10\nseats: 11\n"),
   );
   assertEquals(rest, []);
-  assertEquals(problem.line, 3);
+  assertEquals(problem.line, 4);
   assertMatch(problem.message, /^YAML: Map keys must be unique/);
 });
 
@@ -247,7 +288,7 @@ Deno.test("files outside the expected layout are reported", async () => {
   const problems = await validate({
     ...VALID,
     "data/xyz/notes.txt": "todo",
-    "data/xyz/lower.yaml": CHAMBER,
+    "data/xyz/lower.yaml": CHAMBER.replace("wiki/Assembly", "wiki/Lower_house"),
     "data/France/country.yaml": COUNTRY,
   });
   assertEquals(

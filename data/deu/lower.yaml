@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../schema/chamber.schema.json
 name: Bundestag
 name_local: Deutscher Bundestag
+wikipedia: https://en.wikipedia.org/wiki/Bundestag
 seats: 630
 source: bundestag-opendata
 updated: 2026-11-05
