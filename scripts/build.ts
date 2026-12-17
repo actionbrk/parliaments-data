@@ -170,6 +170,12 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       escapeHtml(repoUrl)
     }">Source repository</a>, where corrections are welcome.`
     : "";
+  const howRead = repoUrl
+    ? `
+    <p>How each chamber is read from its source is explained in <a href="${
+      escapeHtml(`${repoUrl}/blob/main/SOURCES.md`)
+    }">SOURCES.md</a>.</p>`
+    : "";
   const history = repoUrl
     ? ` Earlier states are kept in <a href="${
       escapeHtml(`${repoUrl}/commits/main/data`)
@@ -226,7 +232,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
     escapeHtml(data.generated_at.slice(0, 10))
   }.</p>
 
-    <h2>Chambers</h2>
+    <h2>Chambers</h2>${howRead}
     <div class="table">
       <table>
         <thead>
