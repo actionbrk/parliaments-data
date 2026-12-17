@@ -42,6 +42,7 @@ export interface PublicChamber {
   type: ChamberType;
   name: string;
   name_local?: string;
+  wikipedia: string;
   seats: number;
   /** Always present in the JSON, 0 when the chamber file leaves it out. */
   vacant: number;
@@ -101,6 +102,7 @@ export function toPublicDataset(
         type,
         name: chamber.name,
         name_local: chamber.name_local,
+        wikipedia: chamber.wikipedia,
         seats: chamber.seats,
         vacant: chamber.vacant ?? 0,
         source: chamber.source,
@@ -146,9 +148,9 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
         : "";
       return `        <tr>
           <td>
-            <div><strong>${escapeHtml(country.name)}</strong> · ${
-        escapeHtml(chamber.name)
-      }${local}</div>
+            <div><strong>${escapeHtml(country.name)}</strong> · <a href="${
+        escapeHtml(chamber.wikipedia)
+      }">${escapeHtml(chamber.name)}</a>${local}</div>
             <div class="muted small">${credit}</div>
           </td>
           <td class="num">${escapeHtml(chamber.seats)}</td>

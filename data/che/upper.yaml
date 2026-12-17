@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../schema/chamber.schema.json
 name: Council of States
 name_local: Conseil des États
+wikipedia: https://en.wikipedia.org/wiki/Council_of_States_(Switzerland)
 seats: 46
 vacant: 1
 source: parlament-ch-odata

@@ -27,6 +27,7 @@ const DATASET: Dataset = {
       type: "lower",
       chamber: {
         name: "Assembly",
+        wikipedia: "https://en.wikipedia.org/wiki/Assembly",
         seats: 10,
         source: "official",
         updated: "2026-11-01",
@@ -63,6 +64,11 @@ Deno.test("vacant is always present in the JSON document", () => {
   assertEquals(chamber.vacant, 0);
 });
 
+Deno.test("a chamber carries its Wikipedia article", () => {
+  const chamber = toPublicDataset(DATASET, META).countries[0].chambers[0];
+  assertEquals(chamber.wikipedia, "https://en.wikipedia.org/wiki/Assembly");
+});
+
 Deno.test("parties carry their colour, as groups do", () => {
   const country = toPublicDataset(DATASET, META).countries[0];
   assertEquals(country.parties[0].color, "#000000");
@@ -92,6 +98,10 @@ Deno.test("the landing page links the JSON and escapes what it shows", () => {
     "https://github.com/owner/parliaments-data",
   );
   assertStringIncludes(page, '<a href="v2/parliaments.json">');
+  assertStringIncludes(
+    page,
+    '<a href="https://en.wikipedia.org/wiki/Assembly">Assembly</a>',
+  );
   assertStringIncludes(page, "<code>4f7cb2e</code>");
   assertStringIncludes(page, "Official &lt;open&gt; data");
   assertStringIncludes(

@@ -4,7 +4,7 @@
   "description": "data/<iso3>/{lower,upper,unicameral}.yaml: the composition of one chamber, by parliamentary group.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "seats", "source", "updated", "groups"],
+  "required": ["name", "wikipedia", "seats", "source", "updated", "groups"],
   "properties": {
     "name": {
       "description": "English name of the chamber.",
@@ -15,6 +15,10 @@
       "description": "Name of the chamber in the country's language.",
       "type": "string",
       "minLength": 1
+    },
+    "wikipedia": {
+      "description": "The chamber's article on the English Wikipedia, where to read about it.",
+      "allOf": [{ "$ref": "definitions.schema.json#/definitions/wikipedia" }]
     },
     "seats": {
       "description": "Total number of seats in the chamber, vacant ones included.",

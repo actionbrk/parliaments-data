@@ -48,6 +48,7 @@ Chambers with a fetcher (`scripts/fetchers/mod.ts`) get a pull request on their 
    # yaml-language-server: $schema=../../schema/chamber.schema.json
    name: Congress of Deputies # in English
    name_local: Congreso de los Diputados
+   wikipedia: https://en.wikipedia.org/wiki/Congress_of_Deputies
    seats: 350 # all seats, vacant ones included
    source: congreso-opendata
    updated: 2026-08-11
@@ -61,6 +62,7 @@ Chambers with a fetcher (`scripts/fetchers/mod.ts`) get a pull request on their 
        parties_source: https://www.congreso.es/es/opendata/diputados
    ```
 
+   - `wikipedia`: the chamber's article on the English Wikipedia, at the address the article itself gives (open it and copy the address once any redirect is followed: `Senate_(France)`, not `French_Senate`);
    - group `id`: built like party ids, from the group's abbreviation;
    - `color`: the colour the group is usually shown in, as `#RRGGBB`;
    - `parties`: the ids, from `country.yaml`, of the parties the group is made of. Use `[]` for a group tied to no party, such as non-attached members. See [Linking a group to its parties](#linking-a-group-to-its-parties);
