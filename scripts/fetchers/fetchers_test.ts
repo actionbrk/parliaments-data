@@ -2,7 +2,10 @@
 import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 
 import {
+  althingi,
   countMembers as countAlthingi,
+  PACE,
+  pacedReader,
   parseGroup,
   parseSeating,
 } from "./althingi.ts";
@@ -17,10 +20,12 @@ import { countGroups } from "./datan.ts";
 import { countSeats as countEduskunta } from "./eduskunta.ts";
 import { parseFactions } from "./eerstekamer.ts";
 import {
+  Refusal,
   requestJson,
   requestSparql,
   requestTextWithCurl,
   RETRY,
+  retryAfterMs,
   type SourceGroup,
 } from "./fetcher.ts";
 import {
@@ -128,6 +133,31 @@ Deno.test("every failure to read a source names its URL", async () => {
     globalThis.fetch = realFetch;
     RETRY.delaysMs = realPauses;
   }
+});
+
+Deno.test("a refusal carries its status and the wait it asks for (Retry-After)", async () => {
+  const url = "https://example.org/export.json";
+  const realFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = () =>
+      Promise.resolve(
+        new Response("", { status: 429, headers: { "Retry-After": "30" } }),
+      );
+    const refusal = await assertRejects(
+      () => requestJson(url),
+      Refusal,
+      `${url} answered HTTP 429`,
+    );
+    assertEquals([refusal.status, refusal.retryAfterMs], [429, 30_000]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+
+  const now = Date.parse("2026-12-17T10:00:00Z");
+  assertEquals(retryAfterMs("Thu, 17 Dec 2026 10:01:30 GMT", now), 90_000);
+  assertEquals(retryAfterMs("Thu, 17 Dec 2026 09:59:00 GMT", now), 0);
+  assertEquals(retryAfterMs(null), undefined);
+  assertEquals(retryAfterMs("later"), undefined);
 });
 
 Deno.test("a dropped connection is tried again, an answer or a timeout is not", async () => {
@@ -746,4 +776,77 @@ Deno.test("althingi.is: the seating plan's members, each by the group of their c
       { key: "U", label: "utan þingflokka", seats: 1 },
     ],
   );
+});
+
+Deno.test("althingi.is: one request at a time, an HTTP 429 waited out", async () => {
+  const realFetch = globalThis.fetch;
+  const realPace = { ...PACE };
+  Object.assign(PACE, { pauseMs: 0, waitMs: 0 });
+  let inFlight = 0;
+  let mostInFlight = 0;
+  // Each URL is answered with the next of its answers, in order.
+  let answers: Record<string, Response[]> = {};
+  globalThis.fetch = async (input) => {
+    inFlight++;
+    mostInFlight = Math.max(mostInFlight, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    inFlight--;
+    const url = String(input);
+    const key = Object.keys(answers).find((key) => url.endsWith(key));
+    return (key && answers[key].shift()) ||
+      new Response(`unexpected request: ${url}`, { status: 500 });
+  };
+  const tooMany = (retryAfter?: string) =>
+    new Response("", {
+      status: 429,
+      headers: retryAfter ? { "Retry-After": retryAfter } : {},
+    });
+  const record = (code: string, name: string) =>
+    new Response(
+      "<þingmaður><núverandiþingseta>" +
+        `<þingflokkur skammstöfun='${code}'>${name}</þingflokkur>` +
+        "</núverandiþingseta></þingmaður>",
+    );
+  try {
+    answers = {
+      "saetaskipan/": [
+        new Response(
+          "<sætaskipun><þingmaður id='1'/><þingmaður id='2'/>" +
+            "<þingmaður id='3'/></sætaskipun>",
+        ),
+      ],
+      "nr=1": [record("S", "Sjálfstæðisflokkur")],
+      "nr=2": [tooMany("0"), record("Sf", "Samfylkingin")],
+      "nr=3": [tooMany(), record("S", "Sjálfstæðisflokkur")],
+    };
+    assertEquals(bySeats(await althingi.read()), { S: 2, Sf: 1 });
+    assertEquals(mostInFlight, 1);
+    assertEquals(Object.values(answers).flat(), []);
+
+    const url = "https://www.althingi.is/altext/xml/saetaskipan/";
+    // A wait longer than the Fetch job could last fails the run at once.
+    answers = { "saetaskipan/": [tooMany("3600"), new Response("")] };
+    await assertRejects(() => pacedReader()(url), Refusal, "HTTP 429");
+    assertEquals(answers["saetaskipan/"].length, 1);
+
+    // So does the HTTP 429 after the last a run waits out.
+    answers = {
+      "saetaskipan/": Array.from(
+        { length: PACE.maxWaits + 1 },
+        () => tooMany("0"),
+      ),
+    };
+    await assertRejects(() => pacedReader()(url), Refusal, "HTTP 429");
+    assertEquals(answers["saetaskipan/"], []);
+
+    // Any other refusal is final.
+    answers = {
+      "saetaskipan/": [new Response("", { status: 403 }), new Response("")],
+    };
+    await assertRejects(() => pacedReader()(url), Refusal, "HTTP 403");
+    assertEquals(answers["saetaskipan/"].length, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+    Object.assign(PACE, realPace);
+  }
 });

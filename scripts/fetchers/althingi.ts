@@ -3,10 +3,12 @@
  * files it updates about once a day. The seating plan lists the members who
  * sit now, substitutes sitting in place of a member included, and each
  * member's record gives the parliamentary group (þingflokkur) of their
- * current seat: one request for the plan, then one per member.
+ * current seat: one request for the plan, then one per member, at the pace
+ * the Althing's server holds clients to (PACE).
  */
 import {
   type Fetcher,
+  Refusal,
   requestText,
   type SourceGroup,
   tally,
@@ -17,8 +19,23 @@ const XML_URL = "https://www.althingi.is/altext/xml/";
 /** The seating plan as it stands (sætaskipun). */
 const SEATING_URL = `${XML_URL}saetaskipan/`;
 
-/** How many members' records are read at a time, to spare the Althing's server. */
-const PARALLEL = 4;
+/**
+ * The pace of the requests. The Althing's server answers HTTP 429 (too many
+ * requests) to a burst of them: read four at a time from GitHub's runners,
+ * the 64th was refused. So they go one at a time, a pause apart, and an HTTP
+ * 429 is waited out, as long as the server asks (Retry-After) or `waitMs` when
+ * it doesn't say. Exported so that the tests need not wait.
+ */
+export const PACE = {
+  /** The pause before each request but the first. */
+  pauseMs: 1_000,
+  /** The wait after an HTTP 429 that doesn't say how long to wait. */
+  waitMs: 60_000,
+  /** A longer wait asked for fails the run: the Fetch job would time out. */
+  maxWaitMs: 120_000,
+  /** The HTTP 429s a run waits out; the next one fails it. */
+  maxWaits: 3,
+};
 
 function memberUrl(id: string): string {
   return `${XML_URL}thingmenn/thingmadur/?nr=${id}`;
@@ -57,35 +74,42 @@ export function parseGroup(xml: string): MemberGroup {
   return { key: group[1].trim(), label: group[2].trim() };
 }
 
-/** `work` done for each item, `PARALLEL` at a time; results in the items' order. */
-async function inParallel<T, R>(
-  items: readonly T[],
-  work: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results: R[] = [];
-  let next = 0;
-  let failed = false;
-  const worker = async () => {
-    while (!failed && next < items.length) {
-      const index = next++;
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * A reader of the Althing's files at PACE, one request at a time, for one
+ * run. Any failure but an HTTP 429 it may wait out is final, as requestText
+ * makes it.
+ */
+export function pacedReader(): (url: string) => Promise<string> {
+  let first = true;
+  let waits = 0;
+  return async (url) => {
+    if (!first) await sleep(PACE.pauseMs);
+    first = false;
+    for (;;) {
       try {
-        results[index] = await work(items[index]);
+        return await requestText(url);
       } catch (error) {
-        failed = true;
-        throw error;
+        if (!(error instanceof Refusal) || error.status !== 429) throw error;
+        const wait = error.retryAfterMs ?? PACE.waitMs;
+        if (waits === PACE.maxWaits || wait > PACE.maxWaitMs) throw error;
+        waits++;
+        await sleep(wait);
       }
     }
   };
-  await Promise.all(
-    Array.from({ length: Math.min(PARALLEL, items.length) }, worker),
-  );
-  return results;
 }
 
 /** The parliamentary group of member `id`, read from their record. */
-async function readGroup(id: string): Promise<MemberGroup> {
+async function readGroup(
+  read: (url: string) => Promise<string>,
+  id: string,
+): Promise<MemberGroup> {
   const url = memberUrl(id);
-  const record = await requestText(url);
+  const record = await read(url);
   try {
     return parseGroup(record);
   } catch (error) {
@@ -115,7 +139,10 @@ export const althingi: Fetcher = {
     U: "utan-thfl",
   },
   async read() {
-    const ids = parseSeating(await requestText(SEATING_URL));
-    return countMembers(await inParallel(ids, readGroup));
+    const read = pacedReader();
+    const ids = parseSeating(await read(SEATING_URL));
+    const groups: MemberGroup[] = [];
+    for (const id of ids) groups.push(await readGroup(read, id));
+    return countMembers(groups);
   },
 };
