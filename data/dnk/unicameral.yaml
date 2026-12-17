@@ -1,0 +1,146 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: Folketing
+name_local: Folketinget
+wikipedia: https://en.wikipedia.org/wiki/Folketing
+seats: 179
+source: folketinget-oda
+updated: 2026-12-17
+groups:
+  - id: s
+    name: Socialdemokratiet
+    abbreviation: S
+    color: "#C82518"
+    seats: 38
+    parties: [s]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: sf
+    name: Socialistisk Folkeparti
+    abbreviation: SF
+    color: "#EB94D1"
+    seats: 20
+    parties: [sf]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: v
+    name: Venstre, Danmarks Liberale Parti
+    abbreviation: V
+    color: "#01438E"
+    seats: 17
+    parties: [v]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: df
+    name: Dansk Folkeparti
+    abbreviation: DF
+    color: "#FCD03B"
+    seats: 16
+    parties: [df]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: la
+    name: Liberal Alliance
+    abbreviation: LA
+    color: "#3FB2BE"
+    seats: 15
+    parties: [la]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: m
+    name: Moderaterne
+    abbreviation: M
+    color: "#B48CD2"
+    seats: 14
+    parties: [m]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: kf
+    name: Det Konservative Folkeparti
+    abbreviation: KF
+    color: "#6B9249"
+    seats: 13
+    parties: [kf]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: el
+    name: Enhedslisten
+    abbreviation: EL
+    color: "#F7660D"
+    seats: 11
+    parties: [el]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: dd
+    name: Danmarksdemokraterne – Inger Støjberg
+    abbreviation: DD
+    color: "#1D70B5"
+    seats: 10
+    parties: [dd]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: rv
+    name: Radikale Venstre
+    abbreviation: RV
+    color: "#733280"
+    seats: 10
+    parties: [rv]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: alt
+    name: Alternativet
+    abbreviation: ALT
+    color: "#18942D"
+    seats: 5
+    parties: [alt]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: bp
+    name: Borgernes Parti – Lars Boje Mathiesen
+    abbreviation: BP
+    color: "#2B72FD"
+    seats: 1
+    parties: [bp]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: ia
+    name: Inuit Ataqatigiit
+    abbreviation: IA
+    color: "#C82A2F"
+    seats: 1
+    parties: [ia]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: n
+    name: Naleraq
+    abbreviation: N
+    color: "#FF8400"
+    seats: 1
+    parties: [n]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: jf
+    name: Javnaðarflokkurin
+    abbreviation: JF
+    color: "#A73033"
+    seats: 1
+    parties: [jf]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  - id: sp
+    name: Sambandsflokkurin
+    abbreviation: SP
+    color: "#00678A"
+    seats: 1
+    parties: [sp]
+    parties_source: https://oda.ft.dk/api/Akt%C3%B8r?$filter=typeid%20eq%204%20and%20periodeid%20eq%20168
+
+  # Members outside the groups, each of whom the Folketing's data record as a
+  # group of their own: Cecilie Liv Hansen, who left Liberal Alliance's group;
+  # Jacob Harris, Emilie Schytte and Nadja Natalie Isaksen, who left Borgernes
+  # Parti's; Preben Bang Henriksen, who left Venstre's.
+  - id: ufg
+    name: Uden for folketingsgrupperne
+    abbreviation: UFG
+    color: "#8D949A"
+    seats: 5
+    parties: []

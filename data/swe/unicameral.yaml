@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: Riksdag
+name_local: Sveriges riksdag
+wikipedia: https://en.wikipedia.org/wiki/Riksdag
+seats: 349
+source: riksdagen-opendata
+updated: 2026-12-17
+groups:
+  - id: s
+    name: Socialdemokraterna
+    abbreviation: S
+    color: "#ED1B34"
+    seats: 99
+    parties: [s]
+    parties_source: https://www.riksdagen.se/sv/ledamoter-och-partier/
+
+  - id: m
+    name: Moderaterna
+    abbreviation: M
+    color: "#019CDB"
+    seats: 70
+    parties: [m]
+    parties_source: https://www.riksdagen.se/sv/ledamoter-och-partier/
+
+  - id: sd
+    name: Sverigedemokraterna
+    abbreviation: SD
+    color: "#FEDF09"
+    seats: 62
+    parties: [sd]
+    parties_source: https://www.riksdagen.se/sv/ledamoter-och-partier/
+
+  - id: v
+    name: Vänsterpartiet
+    abbreviation: V
+    color: "#B00000"
+    seats: 30
+    parties: [v]
+    parties_source: https://www.riksdagen.se/sv/ledamoter-och-partier/
+
+  - id: c
+    name: Centerpartiet
+    abbreviation: C
+    color: "#124838"
+    seats: 25
+    parties: [c]
+    parties_source: https://www.riksdagen.se/sv/ledamoter-och-partier/
+
+  - id: kd
+    name: Kristdemokraterna
+    abbreviation: KD
+    color: "#231977"
+    seats: 22
+    parties: [kd]
+    parties_source: https://www.riksdagen.se/sv/ledamoter-och-partier/
+
+  - id: mp
+    name: Miljöpartiet
+    abbreviation: MP
+    color: "#2B912C"
+    seats: 22
+    parties: [mp]
+    parties_source: https://www.riksdagen.se/sv/ledamoter-och-partier/
+
+  - id: l
+    name: Liberalerna
+    abbreviation: L
+    color: "#0069B4"
+    seats: 19
+    parties: [l]
+    parties_source: https://www.riksdagen.se/sv/ledamoter-och-partier/

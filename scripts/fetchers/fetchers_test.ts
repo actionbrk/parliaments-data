@@ -2,6 +2,11 @@
 import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 
 import {
+  countMembers as countAlthingi,
+  parseGroup,
+  parseSeating,
+} from "./althingi.ts";
+import {
   countMembers as countBundestag,
   findArchiveUrl,
   unzip,
@@ -9,6 +14,7 @@ import {
 import { countDeputies as countItalianDeputies } from "./camera.ts";
 import { countDeputies, findExportUrl } from "./congreso.ts";
 import { countGroups } from "./datan.ts";
+import { countSeats as countEduskunta } from "./eduskunta.ts";
 import { parseFactions } from "./eerstekamer.ts";
 import {
   requestJson,
@@ -17,6 +23,10 @@ import {
   RETRY,
   type SourceGroup,
 } from "./fetcher.ts";
+import {
+  countMembers as countFolketing,
+  dayInCopenhagen,
+} from "./folketinget.ts";
 import { countMandates } from "./parlament_at.ts";
 import { countMembers } from "./parlament_ch.ts";
 import {
@@ -24,8 +34,10 @@ import {
   findJsonFile,
   findLegislaturePage,
 } from "./parlamento_pt.ts";
+import { countMembers as countRiksdag } from "./riksdagen.ts";
 import { countSenators } from "./senat.ts";
 import { countSenators as countItalianSenators } from "./senato.ts";
+import { countRepresentatives } from "./stortinget.ts";
 import { countSeats } from "./tweedekamer.ts";
 
 /** key → seats, to compare readings regardless of order and labels. */
@@ -591,5 +603,147 @@ Deno.test("bundestag.de: the archive's link, the file in it, members by Fraktion
         member(term(2, "", fraktion("Fraktion A"), fraktion("Fraktion B"))) +
         "</DOCUMENT>",
     )
+  );
+});
+
+Deno.test("oda.ft.dk: the day in Copenhagen, members by group, the groups of one outside the groups together", () => {
+  // Midnight in Copenhagen is 23:00 UTC in winter, 22:00 in summer.
+  assertEquals(dayInCopenhagen(new Date("2026-12-16T22:59:00Z")), "2026-12-16");
+  assertEquals(dayInCopenhagen(new Date("2026-12-16T23:00:00Z")), "2026-12-17");
+  assertEquals(dayInCopenhagen(new Date("2026-07-01T22:00:00Z")), "2026-07-02");
+
+  const groups = [
+    { id: 1, gruppenavnkort: "S", navn: "Socialdemokratiet" },
+    { id: 2, gruppenavnkort: "V", navn: "Venstre, Danmarks Liberale Parti" },
+    {
+      id: 3,
+      gruppenavnkort: "UFG",
+      navn: "Uden for folketingsgrupperne - Jane Doe",
+    },
+    {
+      id: 4,
+      gruppenavnkort: "UFG",
+      navn: "Uden for folketingsgrupperne - John Doe",
+    },
+  ];
+  const membership = (member: number, group: number, start: string) => ({
+    fraaktørid: member,
+    tilaktørid: group,
+    startdato: `${start}T00:00:00`,
+  });
+  assertEquals(
+    countFolketing(groups, [
+      membership(10, 1, "2026-10-06"),
+      membership(11, 1, "2026-10-06"),
+      // Left Venstre's group for one of their own the day it started.
+      membership(12, 2, "2026-10-06"),
+      membership(12, 4, "2026-10-28"),
+      membership(13, 3, "2026-10-06"),
+    ]),
+    [
+      { key: "S", label: "Socialdemokratiet", seats: 2 },
+      { key: "UFG", label: "Uden for folketingsgrupperne", seats: 2 },
+    ],
+  );
+  // A membership of a group that is not current.
+  assertThrows(() => countFolketing(groups, [membership(10, 9, "2026-10-06")]));
+});
+
+Deno.test("avoindata.eduskunta.fi: the seats held, by the code of their member's group", () => {
+  const seat = (hetekaId: number | null, party: string | null) => ({
+    hetekaId,
+    seatNumber: 1,
+    party,
+  });
+  assertEquals(
+    countEduskunta([
+      seat(1, "kok"),
+      seat(2, "r"),
+      seat(3, "kok"),
+      // A seat nobody holds.
+      seat(null, null),
+    ]),
+    [{ key: "kok", label: "kok", seats: 2 }, {
+      key: "r",
+      label: "r",
+      seats: 1,
+    }],
+  );
+  assertThrows(() => countEduskunta({ message: "Not found" }));
+});
+
+Deno.test("data.riksdagen.se: the members serving, by party, a list of one included", () => {
+  const member = (parti: string) => ({ tilltalsnamn: "A", parti });
+  assertEquals(
+    bySeats(countRiksdag({
+      personlista: { person: [member("S"), member("SD"), member("S")] },
+    })),
+    { S: 2, SD: 1 },
+  );
+  assertEquals(
+    bySeats(countRiksdag({ personlista: { person: member("C") } })),
+    { C: 1 },
+  );
+  assertThrows(() => countRiksdag({ personlista: { person: null } }));
+  assertThrows(() => countRiksdag({}));
+});
+
+Deno.test("data.stortinget.no: today's representatives, by party", () => {
+  const representative = (id: string, navn: string) => ({
+    fornavn: "A",
+    parti: { id, navn },
+    vara_representant: false,
+  });
+  assertEquals(
+    countRepresentatives({
+      dagensrepresentanter_liste: [
+        representative("A", "Arbeiderpartiet"),
+        representative("FrP", "Fremskrittspartiet"),
+        representative("A", "Arbeiderpartiet"),
+      ],
+    }),
+    [
+      { key: "A", label: "Arbeiderpartiet", seats: 2 },
+      { key: "FrP", label: "Fremskrittspartiet", seats: 1 },
+    ],
+  );
+  assertThrows(() => countRepresentatives({}));
+});
+
+Deno.test("althingi.is: the seating plan's members, each by the group of their current seat", () => {
+  const seating = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    "<sætaskipun timi='2026-12-16T15:27:14'>" +
+    "<þingmaður id='1529'><nafn>A</nafn><sæti>2</sæti></þingmaður>\n" +
+    "<þingmaður id='1568'><nafn>B</nafn><sæti>3</sæti></þingmaður>\n" +
+    "</sætaskipun>";
+  assertEquals(parseSeating(seating), ["1529", "1568"]);
+  assertThrows(() => parseSeating("<html><title>Villa</title></html>"));
+
+  const record = (seat: string) =>
+    "<þingmaður id='1529'><nafn>A</nafn>\r\n" +
+    "<þingsetur><þingseta><þingflokkur id='46'>Flokkur fólksins</þingflokkur>" +
+    "</þingseta></þingsetur>\r\n" + seat + "</þingmaður>";
+  assertEquals(
+    parseGroup(record(
+      "<núverandiþingseta>\r\n" +
+        "<kjördæmi skammstöfun='SV' kjördæmisnúmer='13'>Suðvesturkjördæmi</kjördæmi>\r\n" +
+        "<þingflokkur skammstöfun='S'>Sjálfstæðisflokkur</þingflokkur>\r\n" +
+        "</núverandiþingseta>",
+    )),
+    { key: "S", label: "Sjálfstæðisflokkur" },
+  );
+  // A record with no current seat.
+  assertThrows(() => parseGroup(record("")));
+
+  assertEquals(
+    countAlthingi([
+      { key: "S", label: "Sjálfstæðisflokkur" },
+      { key: "U", label: "utan þingflokka" },
+      { key: "S", label: "Sjálfstæðisflokkur" },
+    ]),
+    [
+      { key: "S", label: "Sjálfstæðisflokkur", seats: 2 },
+      { key: "U", label: "utan þingflokka", seats: 1 },
+    ],
   );
 });

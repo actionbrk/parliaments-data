@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: Althing
+name_local: Alþingi
+wikipedia: https://en.wikipedia.org/wiki/Althing
+seats: 63
+source: althingi-xml
+updated: 2026-12-17
+groups:
+  - id: d
+    name: Sjálfstæðisflokkur
+    abbreviation: D
+    color: "#00ADEF"
+    seats: 15
+    parties: [d]
+    parties_source: https://www.althingi.is/altext/xml/thingflokkar/?lthing=158
+
+  - id: s
+    name: Samfylkingin
+    abbreviation: S
+    color: "#FA3B45"
+    seats: 15
+    parties: [s]
+    parties_source: https://www.althingi.is/altext/xml/thingflokkar/?lthing=158
+
+  - id: c
+    name: Viðreisn
+    abbreviation: C
+    color: "#FF7D14"
+    seats: 9
+    parties: [c]
+    parties_source: https://www.althingi.is/altext/xml/thingflokkar/?lthing=158
+
+  - id: f
+    name: Flokkur fólksins
+    abbreviation: F
+    color: "#D40000"
+    seats: 9
+    parties: [f]
+    parties_source: https://www.althingi.is/altext/xml/thingflokkar/?lthing=158
+
+  - id: m
+    name: Miðflokkurinn
+    abbreviation: M
+    color: "#002169"
+    seats: 8
+    parties: [m]
+    parties_source: https://www.althingi.is/altext/xml/thingflokkar/?lthing=158
+
+  - id: b
+    name: Framsóknarflokkur
+    abbreviation: B
+    color: "#8EC83E"
+    seats: 5
+    parties: [b]
+    parties_source: https://www.althingi.is/altext/xml/thingflokkar/?lthing=158
+
+  # Members of no parliamentary group: Jón Gnarr, elected for Viðreisn, and
+  # Guðmundur Ingi Kristinsson, elected for Flokkur fólksins.
+  - id: utan-thfl
+    name: Utan þingflokka
+    abbreviation: Utan þfl.
+    color: "#8D949A"
+    seats: 2
+    parties: []

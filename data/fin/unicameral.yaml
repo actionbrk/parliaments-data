@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: Parliament of Finland
+name_local: Eduskunta
+wikipedia: https://en.wikipedia.org/wiki/Parliament_of_Finland
+seats: 200
+source: eduskunta-opendata
+updated: 2026-12-17
+groups:
+  - id: kok
+    name: Kansallisen kokoomuksen eduskuntaryhmä
+    abbreviation: KOK
+    color: "#136389"
+    seats: 48
+    parties: [kok]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  - id: ps
+    name: Perussuomalaisten eduskuntaryhmä
+    abbreviation: PS
+    color: "#FFDE55"
+    seats: 45
+    parties: [ps]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  - id: sdp
+    name: Sosialidemokraattinen eduskuntaryhmä
+    abbreviation: SDP
+    color: "#F54B4B"
+    seats: 43
+    parties: [sdp]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  - id: kesk
+    name: Keskustan eduskuntaryhmä
+    abbreviation: KESK
+    color: "#3AAD2E"
+    seats: 23
+    parties: [kesk]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  - id: vihr
+    name: Vihreä eduskuntaryhmä
+    abbreviation: VIHR
+    color: "#006845"
+    seats: 13
+    parties: [vihr]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  - id: vas
+    name: Vasemmistoliiton eduskuntaryhmä
+    abbreviation: VAS
+    color: "#F00A64"
+    seats: 11
+    parties: [vas]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  # The Swedish People's Party's group. The member for Åland, Mats Löfström,
+  # elected for Åländsk samling (a coalition of Åland's own parties), sits in
+  # it too: a local party, left out.
+  - id: rkp
+    name: Ruotsalainen eduskuntaryhmä
+    abbreviation: RKP
+    color: "#FFDD93"
+    seats: 10
+    parties: [sfp]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  - id: kd
+    name: Kristillisdemokraattinen eduskuntaryhmä
+    abbreviation: KD
+    color: "#2B67C9"
+    seats: 5
+    parties: [kd]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  - id: liik
+    name: Liike Nyt -eduskuntaryhmä
+    abbreviation: LIIK
+    color: "#AE2375"
+    seats: 1
+    parties: [liik]
+    parties_source: https://www.eduskunta.fi/fi/kansanedustajat-ja-toimielimet/eduskuntaryhmat
+
+  # Timo Vornanen, elected for the Perussuomalaiset, left their group in May
+  # 2024 and has made up a group alone since 23 May 2024, tied to no party.
+  - id: vornanen
+    name: Eduskuntaryhmä Timo Vornanen
+    abbreviation: Vornanen
+    color: "#8D949A"
+    seats: 1
+    parties: []
