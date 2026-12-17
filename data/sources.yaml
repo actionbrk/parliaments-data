@@ -98,7 +98,8 @@ sources:
     license_url: https://www.eerstekamer.nl/begrip/colofon
 
   - id: folketinget-oda
-    # The conditions of use ask for Folketinget to be given as the source.
+    # The conditions of use require the Danish Parliament (Folketinget) to be
+    # acknowledged as the source.
     name: Folketinget
     url: https://oda.ft.dk/
     citation: >-
@@ -107,10 +108,14 @@ sources:
       parliamentary groups (Folketingsgruppe) of the current session on the
       day read: a member on leave is replaced by the substitute who holds
       the membership meanwhile, and the members outside the groups, each
-      recorded as a group of their own, are counted together. ODA asks its
-      users to accept the Folketing's conditions of use of its open data.
-    license: Conditions of use of the Folketing's open data
-    license_url: https://www.ft.dk/dokumenter/aabne_data
+      recorded as a group of their own, are counted together. The
+      Folketing's conditions of use, which ODA asks its users to accept
+      (June 2020 version), grant a free, worldwide right to copy, publish,
+      adapt and exploit the data, commercially or not, as long as the
+      Danish Parliament is acknowledged as the source, its approval is not
+      suggested and its logo is not used.
+    license: Conditions for the use of the Danish Parliament's open data
+    license_url: https://www.ft.dk/-/media/sites/ft/pdf/dokumenter/aabne-data/conditions_for_use_-of_the_danish_parliaments-_open_data.pdf
 
   - id: parlament-at-opendata
     name: Parlament Österreich
