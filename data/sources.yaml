@@ -1,6 +1,9 @@
 # yaml-language-server: $schema=../schema/sources.schema.json
 sources:
   - id: althingi-xml
+    # The Althing states no terms of its own: the law sets them. Act No.
+    # 45/2018 covers the Althing and its institutions since Act No. 45/2024
+    # (article 2) struck them from the bodies it excluded.
     name: Alþingi
     url: https://www.althingi.is/altext/xml/
     citation: >-
@@ -9,9 +12,15 @@ sources:
       (saetaskipan), substitutes sitting in place of a member included, each
       counted in the parliamentary group (þingflokkur) that their record
       (thingmadur) gives for their current seat. The Althing warns that the
-      files' layout may change without notice, and states no terms of reuse.
-    license: No terms of reuse stated
-    license_url: https://www.althingi.is/altext/xml/
+      files' layout may change without notice. It states no terms of reuse
+      of its own, but Iceland's Act No. 45/2018 on the reuse of public
+      information covers it since 2024. Its article 4 allows anyone to reuse
+      information the public has access to, as long as the reuse breaks no
+      law (personal data protection included), the information's origin is
+      named and it is clear who is responsible for processing it once it is
+      passed on.
+    license: Act No. 45/2018 on the reuse of public information
+    license_url: https://www.althingi.is/lagas/nuna/2018045.html
 
   - id: bundestag-opendata
     name: Deutscher Bundestag - Open Data
