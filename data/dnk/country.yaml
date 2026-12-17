@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../schema/country.schema.json
+name: Denmark
+# Abbreviations are those the Folketing gives the parties' groups, not the
+# letters the parties stand under at elections (A for Socialdemokratiet, Ø for
+# Enhedslisten...).
+parties:
+  - id: alt
+    name: Alternativet
+    abbreviation: ALT
+    color: "#18942D"
+    polpal_id: 4070
+
+  - id: bp
+    name: Borgernes Parti – Lars Boje Mathiesen
+    abbreviation: BP
+    color: "#2B72FD"
+    polpal_id: 9698
+
+  # Wikidata gives the party two colours (P465), neither preferred: the blue
+  # one rather than the red (#BD292E), which would hardly stand apart from
+  # the Socialdemokratiet's.
+  - id: dd
+    name: Danmarksdemokraterne – Inger Støjberg
+    abbreviation: DD
+    color: "#1D70B5"
+    polpal_id: 9062
+
+  - id: df
+    name: Dansk Folkeparti
+    abbreviation: DF
+    color: "#FCD03B"
+    polpal_id: 1022
+
+  - id: el
+    name: Enhedslisten – De Rød-Grønne
+    abbreviation: EL
+    color: "#F7660D"
+    polpal_id: 1527
+
+  # Greenland's two seats and the Faroe Islands' two are held by their own
+  # parties, each making up a group of its own in the Folketing.
+  - id: ia
+    name: Inuit Ataqatigiit
+    abbreviation: IA
+    color: "#C82A2F"
+    polpal_id: 5531
+
+  - id: jf
+    name: Javnaðarflokkurin
+    abbreviation: JF
+    color: "#A73033"
+    polpal_id: 5524
+
+  - id: kf
+    name: Det Konservative Folkeparti
+    abbreviation: KF
+    color: "#6B9249"
+    polpal_id: 536
+
+  - id: la
+    name: Liberal Alliance
+    abbreviation: LA
+    color: "#3FB2BE"
+    polpal_id: 212
+
+  - id: m
+    name: Moderaterne
+    abbreviation: M
+    color: "#B48CD2"
+    polpal_id: 9063
+
+  - id: n
+    name: Naleraq
+    abbreviation: N
+    color: "#FF8400"
+    polpal_id: 5536
+
+  - id: rv
+    name: Radikale Venstre
+    abbreviation: RV
+    color: "#733280"
+    polpal_id: 1507
+
+  - id: s
+    name: Socialdemokratiet
+    abbreviation: S
+    color: "#C82518"
+    polpal_id: 379
+
+  - id: sf
+    name: Socialistisk Folkeparti
+    abbreviation: SF
+    color: "#EB94D1"
+    polpal_id: 329
+
+  - id: sp
+    name: Sambandsflokkurin
+    abbreviation: SP
+    color: "#00678A"
+    polpal_id: 5529
+
+  - id: v
+    name: Venstre, Danmarks Liberale Parti
+    abbreviation: V
+    color: "#01438E"
+    polpal_id: 1204

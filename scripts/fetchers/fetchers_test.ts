@@ -2,6 +2,14 @@
 import { assertEquals, assertRejects, assertThrows } from "@std/assert";
 
 import {
+  althingi,
+  countMembers as countAlthingi,
+  PACE,
+  pacedReader,
+  parseGroup,
+  parseSeating,
+} from "./althingi.ts";
+import {
   countMembers as countBundestag,
   findArchiveUrl,
   unzip,
@@ -9,14 +17,21 @@ import {
 import { countDeputies as countItalianDeputies } from "./camera.ts";
 import { countDeputies, findExportUrl } from "./congreso.ts";
 import { countGroups } from "./datan.ts";
+import { countSeats as countEduskunta } from "./eduskunta.ts";
 import { parseFactions } from "./eerstekamer.ts";
 import {
+  Refusal,
   requestJson,
   requestSparql,
   requestTextWithCurl,
   RETRY,
+  retryAfterMs,
   type SourceGroup,
 } from "./fetcher.ts";
+import {
+  countMembers as countFolketing,
+  dayInCopenhagen,
+} from "./folketinget.ts";
 import { countMandates } from "./parlament_at.ts";
 import { countMembers } from "./parlament_ch.ts";
 import {
@@ -24,8 +39,10 @@ import {
   findJsonFile,
   findLegislaturePage,
 } from "./parlamento_pt.ts";
+import { countMembers as countRiksdag } from "./riksdagen.ts";
 import { countSenators } from "./senat.ts";
 import { countSenators as countItalianSenators } from "./senato.ts";
+import { countRepresentatives } from "./stortinget.ts";
 import { countSeats } from "./tweedekamer.ts";
 
 /** key → seats, to compare readings regardless of order and labels. */
@@ -116,6 +133,31 @@ Deno.test("every failure to read a source names its URL", async () => {
     globalThis.fetch = realFetch;
     RETRY.delaysMs = realPauses;
   }
+});
+
+Deno.test("a refusal carries its status and the wait it asks for (Retry-After)", async () => {
+  const url = "https://example.org/export.json";
+  const realFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = () =>
+      Promise.resolve(
+        new Response("", { status: 429, headers: { "Retry-After": "30" } }),
+      );
+    const refusal = await assertRejects(
+      () => requestJson(url),
+      Refusal,
+      `${url} answered HTTP 429`,
+    );
+    assertEquals([refusal.status, refusal.retryAfterMs], [429, 30_000]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+
+  const now = Date.parse("2026-12-17T10:00:00Z");
+  assertEquals(retryAfterMs("Thu, 17 Dec 2026 10:01:30 GMT", now), 90_000);
+  assertEquals(retryAfterMs("Thu, 17 Dec 2026 09:59:00 GMT", now), 0);
+  assertEquals(retryAfterMs(null), undefined);
+  assertEquals(retryAfterMs("later"), undefined);
 });
 
 Deno.test("a dropped connection is tried again, an answer or a timeout is not", async () => {
@@ -592,4 +634,219 @@ Deno.test("bundestag.de: the archive's link, the file in it, members by Fraktion
         "</DOCUMENT>",
     )
   );
+});
+
+Deno.test("oda.ft.dk: the day in Copenhagen, members by group, the groups of one outside the groups together", () => {
+  // Midnight in Copenhagen is 23:00 UTC in winter, 22:00 in summer.
+  assertEquals(dayInCopenhagen(new Date("2026-12-16T22:59:00Z")), "2026-12-16");
+  assertEquals(dayInCopenhagen(new Date("2026-12-16T23:00:00Z")), "2026-12-17");
+  assertEquals(dayInCopenhagen(new Date("2026-07-01T22:00:00Z")), "2026-07-02");
+
+  const groups = [
+    { id: 1, gruppenavnkort: "S", navn: "Socialdemokratiet" },
+    { id: 2, gruppenavnkort: "V", navn: "Venstre, Danmarks Liberale Parti" },
+    {
+      id: 3,
+      gruppenavnkort: "UFG",
+      navn: "Uden for folketingsgrupperne - Jane Doe",
+    },
+    {
+      id: 4,
+      gruppenavnkort: "UFG",
+      navn: "Uden for folketingsgrupperne - John Doe",
+    },
+  ];
+  const membership = (member: number, group: number, start: string) => ({
+    fraaktørid: member,
+    tilaktørid: group,
+    startdato: `${start}T00:00:00`,
+  });
+  assertEquals(
+    countFolketing(groups, [
+      membership(10, 1, "2026-10-06"),
+      membership(11, 1, "2026-10-06"),
+      // Left Venstre's group for one of their own the day it started.
+      membership(12, 2, "2026-10-06"),
+      membership(12, 4, "2026-10-28"),
+      membership(13, 3, "2026-10-06"),
+    ]),
+    [
+      { key: "S", label: "Socialdemokratiet", seats: 2 },
+      { key: "UFG", label: "Uden for folketingsgrupperne", seats: 2 },
+    ],
+  );
+  // A membership of a group that is not current.
+  assertThrows(() => countFolketing(groups, [membership(10, 9, "2026-10-06")]));
+});
+
+Deno.test("avoindata.eduskunta.fi: the seats held, by the code of their member's group", () => {
+  const seat = (hetekaId: number | null, party: string | null) => ({
+    hetekaId,
+    seatNumber: 1,
+    party,
+  });
+  assertEquals(
+    countEduskunta([
+      seat(1, "kok"),
+      seat(2, "r"),
+      seat(3, "kok"),
+      // A seat nobody holds.
+      seat(null, null),
+    ]),
+    [{ key: "kok", label: "kok", seats: 2 }, {
+      key: "r",
+      label: "r",
+      seats: 1,
+    }],
+  );
+  assertThrows(() => countEduskunta({ message: "Not found" }));
+});
+
+Deno.test("data.riksdagen.se: the members serving, by party, a list of one included", () => {
+  const member = (parti: string) => ({ tilltalsnamn: "A", parti });
+  assertEquals(
+    bySeats(countRiksdag({
+      personlista: { person: [member("S"), member("SD"), member("S")] },
+    })),
+    { S: 2, SD: 1 },
+  );
+  assertEquals(
+    bySeats(countRiksdag({ personlista: { person: member("C") } })),
+    { C: 1 },
+  );
+  assertThrows(() => countRiksdag({ personlista: { person: null } }));
+  assertThrows(() => countRiksdag({}));
+});
+
+Deno.test("data.stortinget.no: today's representatives, by party", () => {
+  const representative = (id: string, navn: string) => ({
+    fornavn: "A",
+    parti: { id, navn },
+    vara_representant: false,
+  });
+  assertEquals(
+    countRepresentatives({
+      dagensrepresentanter_liste: [
+        representative("A", "Arbeiderpartiet"),
+        representative("FrP", "Fremskrittspartiet"),
+        representative("A", "Arbeiderpartiet"),
+      ],
+    }),
+    [
+      { key: "A", label: "Arbeiderpartiet", seats: 2 },
+      { key: "FrP", label: "Fremskrittspartiet", seats: 1 },
+    ],
+  );
+  assertThrows(() => countRepresentatives({}));
+});
+
+Deno.test("althingi.is: the seating plan's members, each by the group of their current seat", () => {
+  const seating = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    "<sætaskipun timi='2026-12-16T15:27:14'>" +
+    "<þingmaður id='1529'><nafn>A</nafn><sæti>2</sæti></þingmaður>\n" +
+    "<þingmaður id='1568'><nafn>B</nafn><sæti>3</sæti></þingmaður>\n" +
+    "</sætaskipun>";
+  assertEquals(parseSeating(seating), ["1529", "1568"]);
+  assertThrows(() => parseSeating("<html><title>Villa</title></html>"));
+
+  const record = (seat: string) =>
+    "<þingmaður id='1529'><nafn>A</nafn>\r\n" +
+    "<þingsetur><þingseta><þingflokkur id='46'>Flokkur fólksins</þingflokkur>" +
+    "</þingseta></þingsetur>\r\n" + seat + "</þingmaður>";
+  assertEquals(
+    parseGroup(record(
+      "<núverandiþingseta>\r\n" +
+        "<kjördæmi skammstöfun='SV' kjördæmisnúmer='13'>Suðvesturkjördæmi</kjördæmi>\r\n" +
+        "<þingflokkur skammstöfun='S'>Sjálfstæðisflokkur</þingflokkur>\r\n" +
+        "</núverandiþingseta>",
+    )),
+    { key: "S", label: "Sjálfstæðisflokkur" },
+  );
+  // A record with no current seat.
+  assertThrows(() => parseGroup(record("")));
+
+  assertEquals(
+    countAlthingi([
+      { key: "S", label: "Sjálfstæðisflokkur" },
+      { key: "U", label: "utan þingflokka" },
+      { key: "S", label: "Sjálfstæðisflokkur" },
+    ]),
+    [
+      { key: "S", label: "Sjálfstæðisflokkur", seats: 2 },
+      { key: "U", label: "utan þingflokka", seats: 1 },
+    ],
+  );
+});
+
+Deno.test("althingi.is: one request at a time, an HTTP 429 waited out", async () => {
+  const realFetch = globalThis.fetch;
+  const realPace = { ...PACE };
+  Object.assign(PACE, { pauseMs: 0, waitMs: 0 });
+  let inFlight = 0;
+  let mostInFlight = 0;
+  // Each URL is answered with the next of its answers, in order.
+  let answers: Record<string, Response[]> = {};
+  globalThis.fetch = async (input) => {
+    inFlight++;
+    mostInFlight = Math.max(mostInFlight, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    inFlight--;
+    const url = String(input);
+    const key = Object.keys(answers).find((key) => url.endsWith(key));
+    return (key && answers[key].shift()) ||
+      new Response(`unexpected request: ${url}`, { status: 500 });
+  };
+  const tooMany = (retryAfter?: string) =>
+    new Response("", {
+      status: 429,
+      headers: retryAfter ? { "Retry-After": retryAfter } : {},
+    });
+  const record = (code: string, name: string) =>
+    new Response(
+      "<þingmaður><núverandiþingseta>" +
+        `<þingflokkur skammstöfun='${code}'>${name}</þingflokkur>` +
+        "</núverandiþingseta></þingmaður>",
+    );
+  try {
+    answers = {
+      "saetaskipan/": [
+        new Response(
+          "<sætaskipun><þingmaður id='1'/><þingmaður id='2'/>" +
+            "<þingmaður id='3'/></sætaskipun>",
+        ),
+      ],
+      "nr=1": [record("S", "Sjálfstæðisflokkur")],
+      "nr=2": [tooMany("0"), record("Sf", "Samfylkingin")],
+      "nr=3": [tooMany(), record("S", "Sjálfstæðisflokkur")],
+    };
+    assertEquals(bySeats(await althingi.read()), { S: 2, Sf: 1 });
+    assertEquals(mostInFlight, 1);
+    assertEquals(Object.values(answers).flat(), []);
+
+    const url = "https://www.althingi.is/altext/xml/saetaskipan/";
+    // A wait longer than the Fetch job could last fails the run at once.
+    answers = { "saetaskipan/": [tooMany("3600"), new Response("")] };
+    await assertRejects(() => pacedReader()(url), Refusal, "HTTP 429");
+    assertEquals(answers["saetaskipan/"].length, 1);
+
+    // So does the HTTP 429 after the last a run waits out.
+    answers = {
+      "saetaskipan/": Array.from(
+        { length: PACE.maxWaits + 1 },
+        () => tooMany("0"),
+      ),
+    };
+    await assertRejects(() => pacedReader()(url), Refusal, "HTTP 429");
+    assertEquals(answers["saetaskipan/"], []);
+
+    // Any other refusal is final.
+    answers = {
+      "saetaskipan/": [new Response("", { status: 403 }), new Response("")],
+    };
+    await assertRejects(() => pacedReader()(url), Refusal, "HTTP 403");
+    assertEquals(answers["saetaskipan/"].length, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+    Object.assign(PACE, realPace);
+  }
 });

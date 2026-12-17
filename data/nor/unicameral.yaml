@@ -1,0 +1,79 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: Storting
+name_local: Stortinget
+wikipedia: https://en.wikipedia.org/wiki/Storting
+seats: 169
+source: stortinget-opendata
+updated: 2026-12-17
+groups:
+  - id: a
+    name: Arbeiderpartiet
+    abbreviation: A
+    color: "#E31836"
+    seats: 53
+    parties: [a]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/
+
+  - id: frp
+    name: Fremskrittspartiet
+    abbreviation: FrP
+    color: "#024C93"
+    seats: 47
+    parties: [frp]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/
+
+  - id: h
+    name: Høyre
+    abbreviation: H
+    color: "#0065F1"
+    seats: 24
+    parties: [h]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/
+
+  - id: sv
+    name: Sosialistisk Venstreparti
+    abbreviation: SV
+    color: "#B5317C"
+    seats: 9
+    parties: [sv]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/
+
+  - id: sp
+    name: Senterpartiet
+    abbreviation: Sp
+    color: "#008542"
+    seats: 9
+    parties: [sp]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/
+
+  - id: r
+    name: Rødt
+    abbreviation: R
+    color: "#E73445"
+    seats: 9
+    parties: [r]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/
+
+  - id: mdg
+    name: Miljøpartiet De Grønne
+    abbreviation: MDG
+    color: "#307100"
+    seats: 8
+    parties: [mdg]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/
+
+  - id: krf
+    name: Kristelig Folkeparti
+    abbreviation: KrF
+    color: "#FDEE31"
+    seats: 7
+    parties: [krf]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/
+
+  - id: v
+    name: Venstre
+    abbreviation: V
+    color: "#006666"
+    seats: 3
+    parties: [v]
+    parties_source: https://www.stortinget.no/no/Representanter-og-komiteer/Partiene/

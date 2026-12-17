@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../../schema/country.schema.json
+name: Sweden
+parties:
+  - id: c
+    name: Centerpartiet
+    abbreviation: C
+    color: "#124838"
+    polpal_id: 199
+
+  - id: kd
+    name: Kristdemokraterna
+    abbreviation: KD
+    color: "#231977"
+    polpal_id: 651
+
+  - id: l
+    name: Liberalerna
+    abbreviation: L
+    color: "#0069B4"
+    polpal_id: 1274
+
+  - id: m
+    name: Moderata samlingspartiet
+    abbreviation: M
+    color: "#019CDB"
+    polpal_id: 690
+
+  - id: mp
+    name: Miljöpartiet de gröna
+    abbreviation: MP
+    color: "#2B912C"
+    polpal_id: 456
+
+  - id: s
+    name: Sveriges socialdemokratiska arbetareparti
+    abbreviation: S
+    color: "#ED1B34"
+    polpal_id: 487
+
+  - id: sd
+    name: Sverigedemokraterna
+    abbreviation: SD
+    color: "#FEDF09"
+    polpal_id: 409
+
+  - id: v
+    name: Vänsterpartiet
+    abbreviation: V
+    color: "#B00000"
+    polpal_id: 830

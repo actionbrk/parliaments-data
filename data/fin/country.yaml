@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schema/country.schema.json
+name: Finland
+parties:
+  - id: kd
+    name: Suomen Kristillisdemokraatit
+    abbreviation: KD
+    color: "#2B67C9"
+    polpal_id: 703
+
+  - id: kesk
+    name: Suomen Keskusta
+    abbreviation: KESK
+    color: "#3AAD2E"
+    polpal_id: 901
+
+  - id: kok
+    name: Kansallinen Kokoomus
+    abbreviation: KOK
+    color: "#136389"
+    polpal_id: 495
+
+  - id: liik
+    name: Liike Nyt
+    abbreviation: LIIK
+    color: "#AE2375"
+    polpal_id: 8639
+
+  - id: ps
+    name: Perussuomalaiset
+    abbreviation: PS
+    color: "#FFDE55"
+    polpal_id: 1689
+
+  - id: sdp
+    name: Suomen Sosialidemokraattinen Puolue
+    abbreviation: SDP
+    color: "#F54B4B"
+    polpal_id: 1303
+
+  - id: sfp
+    name: Svenska folkpartiet i Finland
+    abbreviation: SFP
+    color: "#FFDD93"
+    polpal_id: 1229
+
+  - id: vas
+    name: Vasemmistoliitto
+    abbreviation: VAS
+    color: "#F00A64"
+    polpal_id: 1044
+
+  - id: vihr
+    name: Vihreä liitto
+    abbreviation: VIHR
+    color: "#006845"
+    polpal_id: 479

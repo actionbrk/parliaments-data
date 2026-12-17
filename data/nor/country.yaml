@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../schema/country.schema.json
+name: Norway
+parties:
+  - id: a
+    name: Arbeiderpartiet
+    abbreviation: A
+    color: "#E31836"
+    polpal_id: 448
+
+  - id: frp
+    name: Fremskrittspartiet
+    abbreviation: FrP
+    color: "#024C93"
+    polpal_id: 101
+
+  - id: h
+    name: Høyre
+    abbreviation: H
+    color: "#0065F1"
+    polpal_id: 503
+
+  - id: krf
+    name: Kristelig Folkeparti
+    abbreviation: KrF
+    color: "#FDEE31"
+    polpal_id: 705
+
+  - id: mdg
+    name: Miljøpartiet De Grønne
+    abbreviation: MDG
+    color: "#307100"
+    polpal_id: 1963
+
+  - id: r
+    name: Rødt
+    abbreviation: R
+    color: "#E73445"
+    polpal_id: 3698
+
+  - id: sp
+    name: Senterpartiet
+    abbreviation: Sp
+    color: "#008542"
+    polpal_id: 1072
+
+  - id: sv
+    name: Sosialistisk Venstreparti
+    abbreviation: SV
+    color: "#B5317C"
+    polpal_id: 719
+
+  - id: v
+    name: Venstre
+    abbreviation: V
+    color: "#006666"
+    polpal_id: 1173

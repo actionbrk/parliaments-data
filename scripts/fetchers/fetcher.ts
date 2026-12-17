@@ -111,10 +111,45 @@ async function explanation(response: Response): Promise<string> {
 }
 
 /**
- * The body of `url`, read with `read`, failing on any answer but a 2xx and on
- * a source that hangs. Every failure, the body's included, names the URL; a
- * refusal also quotes what the source says about it, when it says it in plain
- * text.
+ * A source's answer other than a 2xx, as requestText, requestBytes and the
+ * requests built on them fail with it: what the source answered, for a
+ * fetcher that handles some answers (an HTTP 429, too many requests, say).
+ */
+export class Refusal extends Error {
+  constructor(
+    message: string,
+    /** The HTTP status the source answered. */
+    readonly status: number,
+    /**
+     * How long the source asks to be left alone before the next request (its
+     * Retry-After header), in milliseconds; undefined when it doesn't say.
+     */
+    readonly retryAfterMs?: number,
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * A Retry-After header's wait in milliseconds: it gives a number of seconds
+ * or an HTTP date. Undefined for no header, or one that says neither.
+ */
+export function retryAfterMs(
+  header: string | null,
+  now: number = Date.now(),
+): number | undefined {
+  const value = header?.trim();
+  if (!value) return undefined;
+  if (/^\d+$/.test(value)) return Number(value) * 1000;
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? undefined : Math.max(0, date - now);
+}
+
+/**
+ * The body of `url`, read with `read`, failing on any answer but a 2xx (a
+ * Refusal) and on a source that hangs. Every failure, the body's included,
+ * names the URL; a refusal also quotes what the source says about it, when it
+ * says it in plain text.
  */
 async function requestOnce<T>(
   url: string,
@@ -129,8 +164,11 @@ async function requestOnce<T>(
     throw unreadable(url, error);
   }
   if (!response.ok) {
-    throw new Error(
+    const wait = retryAfterMs(response.headers.get("Retry-After"));
+    throw new Refusal(
       `${url} answered HTTP ${response.status}${await explanation(response)}`,
+      response.status,
+      wait,
     );
   }
   try {

@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schema/country.schema.json
+name: Iceland
+# Abbreviations are the letters the parties stand under at elections
+# (listabókstafir), by which they are known: D for the Sjálfstæðisflokkurinn,
+# S for the Samfylkingin...
+parties:
+  - id: b
+    name: Framsóknarflokkurinn
+    abbreviation: B
+    color: "#8EC83E"
+    polpal_id: 964
+
+  - id: c
+    name: Viðreisn
+    abbreviation: C
+    color: "#FF7D14"
+    polpal_id: 5454
+
+  - id: d
+    name: Sjálfstæðisflokkurinn
+    abbreviation: D
+    color: "#00ADEF"
+    polpal_id: 363
+
+  - id: f
+    name: Flokkur fólksins
+    abbreviation: F
+    color: "#D40000"
+    polpal_id: 5852
+
+  - id: m
+    name: Miðflokkurinn
+    abbreviation: M
+    color: "#002169"
+    polpal_id: 7565
+
+  - id: s
+    name: Samfylkingin – jafnaðarflokkur Íslands
+    abbreviation: S
+    color: "#FA3B45"
+    polpal_id: 1396

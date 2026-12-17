@@ -1,5 +1,27 @@
 # yaml-language-server: $schema=../schema/sources.schema.json
 sources:
+  - id: althingi-xml
+    # The Althing states no terms of its own: the law sets them. Act No.
+    # 45/2018 covers the Althing and its institutions since Act No. 45/2024
+    # (article 2) struck them from the bodies it excluded.
+    name: Alþingi
+    url: https://www.althingi.is/altext/xml/
+    citation: >-
+      The Althing's open data, XML files it updates about once a day. Seat
+      counts are the members in the chamber's seating plan as it stands
+      (saetaskipan), substitutes sitting in place of a member included, each
+      counted in the parliamentary group (þingflokkur) that their record
+      (thingmadur) gives for their current seat. The Althing warns that the
+      files' layout may change without notice. It states no terms of reuse
+      of its own, but Iceland's Act No. 45/2018 on the reuse of public
+      information covers it since 2024. Its article 4 allows anyone to reuse
+      information the public has access to, as long as the reuse breaks no
+      law (personal data protection included), the information's origin is
+      named and it is clear who is responsible for processing it once it is
+      passed on.
+    license: Act No. 45/2018 on the reuse of public information
+    license_url: https://www.althingi.is/lagas/nuna/2018045.html
+
   - id: bundestag-opendata
     name: Deutscher Bundestag - Open Data
     url: https://www.bundestag.de/services/opendata
@@ -58,6 +80,19 @@ sources:
     license: Licence Ouverte 1.0
     license_url: https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
 
+  - id: eduskunta-opendata
+    name: Eduskunta - Avoin data
+    url: https://avoindata.eduskunta.fi/
+    citation: >-
+      Open data of the Parliament of Finland, read through its API: the
+      seating of the plenary hall (api/v1/seating), which gives each of the
+      200 seats with the member who holds it and the code of their
+      parliamentary group. Seat counts are those members, grouped by that
+      code. The Eduskunta publishes its open data under CC BY 4.0, asking for
+      its source to be given.
+    license: Creative Commons Attribution 4.0 (CC BY 4.0)
+    license_url: https://creativecommons.org/licenses/by/4.0/
+
   - id: eerstekamer-website
     name: Eerste Kamer der Staten-Generaal
     url: https://www.eerstekamer.nl/fracties
@@ -70,6 +105,26 @@ sources:
       annotation that the colophon announces but does not print.
     license: Eerste Kamer website terms (Colofon, Auteursrecht)
     license_url: https://www.eerstekamer.nl/begrip/colofon
+
+  - id: folketinget-oda
+    # The conditions of use require the Danish Parliament (Folketinget) to be
+    # acknowledged as the source.
+    name: Folketinget
+    url: https://oda.ft.dk/
+    citation: >-
+      Folketingets Åbne Data (ODA), the Folketing's open data, read through
+      its OData API. Seat counts are the members (role "medlem") of the
+      parliamentary groups (Folketingsgruppe) of the current session on the
+      day read: a member on leave is replaced by the substitute who holds
+      the membership meanwhile, and the members outside the groups, each
+      recorded as a group of their own, are counted together. The
+      Folketing's conditions of use, which ODA asks its users to accept
+      (June 2020 version), grant a free, worldwide right to copy, publish,
+      adapt and exploit the data, commercially or not, as long as the
+      Danish Parliament is acknowledged as the source, its approval is not
+      suggested and its logo is not used.
+    license: Conditions for the use of the Danish Parliament's open data
+    license_url: https://www.ft.dk/-/media/sites/ft/pdf/dokumenter/aabne-data/conditions_for_use_-of_the_danish_parliaments-_open_data.pdf
 
   - id: parlament-at-opendata
     name: Parlament Österreich
@@ -106,6 +161,22 @@ sources:
     license: Free reuse, crediting the Assembleia da República
     license_url: https://www.parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx
 
+  - id: riksdagen-opendata
+    # The terms of use prescribe the credit "Källa: Sveriges riksdag"
+    # ("Source: The Swedish Parliament"): its source's name is this.
+    name: Sveriges riksdag
+    url: https://www.riksdagen.se/sv/dokument-och-lagar/riksdagens-oppna-data/ledamoter/
+    citation: >-
+      The Riksdag's open data on its members, read through its API's list of
+      members (personlista), which gives by default those who serve now:
+      substitutes serving in place of a member on leave, of a minister or of
+      the Speaker included. Seat counts are those members, grouped by their
+      party, whose members make up its group in the Riksdag. The Riksdag's
+      open data may be used and spread freely, as long as the source is
+      given.
+    license: Free use and redistribution, giving the source
+    license_url: https://www.riksdagen.se/sv/dokument-och-lagar/riksdagens-oppna-data/anvandarstod/anvandningsvillkor/
+
   - id: senat-api
     name: Sénat - API Open Data
     url: https://www.senat.fr/api-senat/senateurs.json
@@ -137,6 +208,21 @@ sources:
       to without an end date.
     license: Creative Commons Attribution 3.0 (CC BY 3.0)
     license_url: https://creativecommons.org/licenses/by/3.0/
+
+  - id: stortinget-opendata
+    # The terms of use ask for Stortinget to be given as the source.
+    name: Stortinget
+    url: https://data.stortinget.no/dokumentasjon-og-hjelp/dagens-representanter/
+    citation: >-
+      The Storting's open data service (data.stortinget.no), its list of the
+      representatives who sit today (dagensrepresentanter): those elected and
+      the substitutes sitting in place of a representative on leave or in
+      the government. Seat counts are those representatives, grouped by
+      their party, whose members make up its group in the Storting. The data
+      are published under the Norwegian Licence for Open Government Data
+      (NLOD), the version in force.
+    license: Norwegian Licence for Open Government Data (NLOD) 2.0
+    license_url: https://data.norge.no/nlod/en/2.0
 
   - id: tweedekamer-opendata
     name: Tweede Kamer der Staten-Generaal - Open Data Portaal
