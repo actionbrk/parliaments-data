@@ -112,4 +112,8 @@ Deno.test("the landing page links the JSON and escapes what it shows", () => {
     page,
     "https://github.com/owner/parliaments-data/commits/main/data",
   );
+  assertStringIncludes(
+    page,
+    "https://github.com/owner/parliaments-data/blob/main/SOURCES.md",
+  );
 });

@@ -2,7 +2,7 @@
 
 Open data on the current composition of national parliaments: how many seats each parliamentary group holds in each chamber, which parties those groups are made of, and where the numbers come from.
 
-Every change is a commit, so the history of a chamber is the history of its file: `git log -p data/fra/lower.yaml`.
+Every change is a commit, so the history of a chamber is the history of its file: `git log -p data/fra/lower.yaml`. How each chamber's seat counts are read from its source (which API, which file, what is counted) is explained in [SOURCES.md](SOURCES.md).
 
 ## Layout
 
@@ -13,6 +13,7 @@ data/
     country.yaml      the country and the parties its groups are made of
     lower.yaml        the lower chamber  ┐
     upper.yaml        the upper chamber  ┘ or unicameral.yaml for a single-chamber parliament
+SOURCES.md            how each chamber's seat counts are read from its source
 schema/               JSON Schemas for those three kinds of file, and the formats they share
 scripts/validate.ts   the checks CI runs on every change
 scripts/build.ts      builds the published JSON document and its landing page
@@ -93,7 +94,7 @@ Fields are named as in the YAML files. Within a version, fields are only ever ad
 
 ## Updates
 
-Every day, the [Fetch](.github/workflows/fetch.yml) workflow reads each chamber's seat counts from its source, the parliament's open data, and proposes any change as a pull request: one per chamber, titled after it, from the branch `fetch/<country>-<chamber>`, for a maintainer to check against the source and merge. Until then, the pull request follows the source: a later change replaces its commit, and a source back to the counts on `main` closes it, labelled `fetch: withdrawn`. Counts turned down by closing a pull request without merging are not proposed again, whatever else changes in the file; labelling that pull request `fetch: withdrawn` lets them be proposed again. A pull request someone else pushed to is left alone.
+Every day, the [Fetch](.github/workflows/fetch.yml) workflow reads each chamber's seat counts from its source, the parliament's open data, as [SOURCES.md](SOURCES.md) describes chamber by chamber, and proposes any change as a pull request: one per chamber, titled after it, from the branch `fetch/<country>-<chamber>`, for a maintainer to check against the source and merge. Until then, the pull request follows the source: a later change replaces its commit, and a source back to the counts on `main` closes it, labelled `fetch: withdrawn`. Counts turned down by closing a pull request without merging are not proposed again, whatever else changes in the file; labelling that pull request `fetch: withdrawn` lets them be proposed again. A pull request someone else pushed to is left alone.
 
 Only seats change that way: each group's `seats`, `vacant`, and `updated`, set to the day the new counts were read. A group left with no member is removed from the file; its key stays in the fetcher, so that if the source reports members for it again, the run stops until a person adds the group back. A group the source reports but the chamber file doesn't list stops that chamber's run too, as does a reading leaving more than a tenth of the chamber vacant, more than the file records (a truncated export, a dissolved chamber): both need a person, to add the group as [Adding a chamber](CONTRIBUTING.md#adding-a-chamber) describes, or to judge the reading. If it is right, write its counts into the file by hand, `vacant` included: later readings with no more vacancies then go through. The run fails and says why; the other chambers carry on.
 

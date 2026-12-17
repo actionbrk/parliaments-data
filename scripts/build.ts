@@ -153,7 +153,6 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       }">${escapeHtml(chamber.name)}</a>${local}</div>
             <div class="muted small">${credit}</div>
           </td>
-          <td class="num">${escapeHtml(chamber.seats)}</td>
           <td class="date">${escapeHtml(chamber.updated)}</td>
         </tr>`;
     })
@@ -170,6 +169,12 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
     }">MIT</a>. <a href="${
       escapeHtml(repoUrl)
     }">Source repository</a>, where corrections are welcome.`
+    : "";
+  const howRead = repoUrl
+    ? `
+    <p>How each chamber is read from its source is explained in <a href="${
+      escapeHtml(`${repoUrl}/blob/main/SOURCES.md`)
+    }">SOURCES.md</a>.</p>`
     : "";
   const history = repoUrl
     ? ` Earlier states are kept in <a href="${
@@ -214,7 +219,6 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       .table { overflow-x: auto; }
       table { border-collapse: collapse; width: 100%; }
       th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-      .num { text-align: right; font-variant-numeric: tabular-nums; }
       .date { white-space: nowrap; font-variant-numeric: tabular-nums; }
       .small { font-size: 0.875rem; }
     </style>
@@ -228,11 +232,11 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
     escapeHtml(data.generated_at.slice(0, 10))
   }.</p>
 
-    <h2>Chambers</h2>
+    <h2>Chambers</h2>${howRead}
     <div class="table">
       <table>
         <thead>
-          <tr><th>Chamber and source</th><th class="num">Seats</th><th>Updated</th></tr>
+          <tr><th>Chamber and source</th><th>Updated</th></tr>
         </thead>
         <tbody>
 ${rows.join("\n")}
