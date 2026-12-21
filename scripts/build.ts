@@ -155,6 +155,28 @@ function escapeHtml(value: string | number): string {
     .replaceAll('"', "&quot;");
 }
 
+/** What the landing page says of each update method, and the icon it shows. */
+const METHODS: Readonly<
+  Record<UpdateMethod, { meaning: string; paths: string }>
+> = {
+  // A circular arrow.
+  automatic: {
+    meaning: "read daily by a program",
+    paths: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M18 2v4.5h-4.5"/>',
+  },
+  // A pencil.
+  manual: {
+    meaning: "entered by hand",
+    paths: '<path d="m4 20 1-4L16 5l3 3L8 19z"/><path d="m13.5 7.5 3 3"/>',
+  },
+};
+
+/** An update method's icon; its title is its tooltip and its accessible name. */
+function methodIcon(method: UpdateMethod): string {
+  const { meaning, paths } = METHODS[method];
+  return `<svg class="icon" role="img" viewBox="0 0 24 24"><title>${meaning}</title>${paths}</svg>`;
+}
+
 /** The landing page: where the JSON is, and what it covers. */
 export function renderIndex(data: PublicDataset, repoUrl?: string): string {
   const sources = new Map(data.sources.map((source) => [source.id, source]));
@@ -172,17 +194,16 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
           escapeHtml(source.license)
         }</a>`
         : "";
-      const byHand = chamber.update_method === "manual"
-        ? " · entered by hand"
-        : "";
       return `        <tr>
           <td>
             <div><strong>${escapeHtml(country.name)}</strong> · <a href="${
         escapeHtml(chamber.wikipedia)
       }">${escapeHtml(chamber.name)}</a>${local}</div>
-            <div class="muted small">${credit}${byHand}</div>
+            <div class="muted small">${credit}</div>
           </td>
-          <td class="date">${escapeHtml(chamber.updated)}</td>
+          <td class="date">${methodIcon(chamber.update_method)} ${
+        escapeHtml(chamber.updated)
+      }</td>
         </tr>`;
     })
   );
@@ -205,6 +226,13 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       escapeHtml(`${repoUrl}/blob/main/SOURCES.md`)
     }">SOURCES.md</a>.</p>`
     : "";
+  // The meanings are written out next to the icons, hence hidden here from
+  // screen readers, which would read them twice.
+  const legend = (["automatic", "manual"] as const).map((method) =>
+    `<span aria-hidden="true">${methodIcon(method)}</span> ${
+      METHODS[method].meaning
+    }`
+  ).join(" · ");
   const history = repoUrl
     ? ` Earlier states are kept in <a href="${
       escapeHtml(`${repoUrl}/commits/main/data`)
@@ -250,11 +278,12 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
       .date { white-space: nowrap; font-variant-numeric: tabular-nums; }
       .small { font-size: 0.875rem; }
+      .icon { width: 1em; height: 1em; vertical-align: -0.125em; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     </style>
   </head>
   <body>
     <h1>parliaments-data</h1>
-    <p>Open data on the current composition of national parliaments: how many seats each parliamentary group holds, which parties those groups are made of, and where the numbers come from. Chambers are read daily from their parliament's open data, except those marked “entered by hand” below, and every change is reviewed before it is published here.${history}</p>
+    <p>Open data on the current composition of national parliaments: how many seats each parliamentary group holds, which parties those groups are made of, and where the numbers come from. Most chambers are read daily from their parliament's open data, and every change is reviewed before it is published here.${history}</p>
 
     <h2>Data</h2>
     <p><a href="v${FORMAT_VERSION}/parliaments.json"><code>v${FORMAT_VERSION}/parliaments.json</code></a> holds every chamber below, its groups and their parties, and the source of each seat count, in one JSON document. Built${commit} on ${
@@ -262,6 +291,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
   }.</p>
 
     <h2>Chambers</h2>${howRead}
+    <p class="muted small">${legend}</p>
     <div class="table">
       <table>
         <thead>

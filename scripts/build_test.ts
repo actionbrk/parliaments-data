@@ -147,11 +147,11 @@ Deno.test("the landing page links the JSON and escapes what it shows", () => {
   );
 });
 
-Deno.test("the landing page marks the chambers entered by hand, and only those", () => {
+Deno.test("the landing page shows each chamber's update method as an icon", () => {
   const page = renderIndex(toPublicDataset(WITH_FETCHER, META));
   const rows = page.split("<tr>").slice(-2);
   assertEquals(
-    rows.map((row) => row.includes("entered by hand")),
-    [true, false],
+    rows.map((row) => row.match(/<svg .*<title>(.*)<\/title>/)?.[1]),
+    ["entered by hand", "read daily by a program"],
   );
 });
