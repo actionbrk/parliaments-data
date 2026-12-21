@@ -40,8 +40,8 @@ export type PublicParty = Party;
 export type PublicGroup = Group;
 
 /**
- * How a chamber's seat counts are kept up to date: read from its source every
- * day by a program, its fetcher, or entered by hand.
+ * How a chamber's seat counts are kept up to date: read daily from its source
+ * by a program, whether or not the last reading succeeded, or entered by hand.
  */
 export type UpdateMethod = "automatic" | "manual";
 
@@ -54,10 +54,7 @@ export interface PublicChamber {
   /** Always present in the JSON, 0 when the chamber file leaves it out. */
   vacant: number;
   source: string;
-  /**
-   * Not in the chamber file: it follows from the chamber having a fetcher or
-   * not. "automatic" doesn't say that the last reading succeeded.
-   */
+  /** Not in the chamber file: "automatic" when the chamber has a fetcher. */
   update_method: UpdateMethod;
   updated: string;
   groups: PublicGroup[];
@@ -156,9 +153,7 @@ function escapeHtml(value: string | number): string {
 }
 
 /** What the landing page says of each update method, and the icon it shows. */
-const METHODS: Readonly<
-  Record<UpdateMethod, { meaning: string; paths: string }>
-> = {
+const METHODS: Record<UpdateMethod, { meaning: string; paths: string }> = {
   // A circular arrow.
   automatic: {
     meaning: "read daily by a program",
@@ -172,8 +167,7 @@ const METHODS: Readonly<
 };
 
 /** An update method's icon; its title is its tooltip and its accessible name. */
-function methodIcon(method: UpdateMethod): string {
-  const { meaning, paths } = METHODS[method];
+function methodIcon({ meaning, paths }: typeof METHODS[UpdateMethod]): string {
   return `<svg class="icon" role="img" viewBox="0 0 24 24"><title>${meaning}</title>${paths}</svg>`;
 }
 
@@ -201,7 +195,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       }">${escapeHtml(chamber.name)}</a>${local}</div>
             <div class="muted small">${credit}</div>
           </td>
-          <td class="date">${methodIcon(chamber.update_method)} ${
+          <td class="date">${methodIcon(METHODS[chamber.update_method])} ${
         escapeHtml(chamber.updated)
       }</td>
         </tr>`;
@@ -228,10 +222,8 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
     : "";
   // The meanings are written out next to the icons, hence hidden here from
   // screen readers, which would read them twice.
-  const legend = (["automatic", "manual"] as const).map((method) =>
-    `<span aria-hidden="true">${methodIcon(method)}</span> ${
-      METHODS[method].meaning
-    }`
+  const legend = Object.values(METHODS).map((method) =>
+    `<span aria-hidden="true">${methodIcon(method)}</span> ${method.meaning}`
   ).join(" · ");
   const history = repoUrl
     ? ` Earlier states are kept in <a href="${

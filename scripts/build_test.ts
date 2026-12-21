@@ -149,9 +149,7 @@ Deno.test("the landing page links the JSON and escapes what it shows", () => {
 
 Deno.test("the landing page shows each chamber's update method as an icon", () => {
   const page = renderIndex(toPublicDataset(WITH_FETCHER, META));
-  const rows = page.split("<tr>").slice(-2);
-  assertEquals(
-    rows.map((row) => row.match(/<svg .*<title>(.*)<\/title>/)?.[1]),
-    ["entered by hand", "read daily by a program"],
-  );
+  const [, byHand, daily] = page.split('<td class="date">');
+  assertStringIncludes(byHand, "<title>entered by hand</title>");
+  assertStringIncludes(daily, "<title>read daily by a program</title>");
 });
