@@ -4,7 +4,7 @@ name_local: Tweede Kamer der Staten-Generaal
 wikipedia: https://en.wikipedia.org/wiki/House_of_Representatives_(Netherlands)
 seats: 150
 source: tweedekamer-opendata
-updated: 2026-11-05
+updated: 2026-12-21
 groups:
   - id: d66
     name: Democraten 66
@@ -67,7 +67,7 @@ groups:
     name: Groep Markuszower
     abbreviation: Groep Markuszower
     color: "#8D949A"
-    seats: 7
+    seats: 5
     parties: []
 
   - id: bbb
@@ -126,12 +126,13 @@ groups:
     parties: [50plus]
     parties_source: https://www.tweedekamer.nl/kamerleden_en_commissies/fracties
 
-  # A single member, sitting on their own.
+  # Mona Keijzer, who left the BBB, and members of Groep Markuszower who joined
+  # her: a group of its own, tied to no party. "Lid Keijzer" while she sat alone.
   - id: keijzer
-    name: Lid Keijzer
-    abbreviation: Lid Keijzer
+    name: Groep Keijzer
+    abbreviation: Groep Keijzer
     color: "#8D949A"
-    seats: 1
+    seats: 3
     parties: []
 
   - id: volt

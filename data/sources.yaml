@@ -50,13 +50,13 @@ sources:
 
   - id: chambre-be
     name: Chambre des représentants de Belgique / Kamer van Volksvertegenwoordigers
-    url: https://www.lachambre.be/site/wwwcfm/flwb/lastpdf.cfm?lang=F&dossierID=3
+    url: https://www.lachambre.be/kvvcr/showpage.cfm?section=/depute&language=fr&cfm=/site/wwwcfm/depute/cvlist54.cfm
     description: >-
-      The Chamber's list of its political composition (a parliamentary
-      document, "DOC 56 0003"), a PDF the Chamber replaces whenever it
-      changes: the number of members of each political group, and the
-      members belonging to none. The Chamber has no open data service.
-      Its site states no terms of reuse beyond a disclaimer.
+      The Chamber's page of its 150 members ("Les 150 Députés"), which gives
+      the political group of each. Seat counts are those members, grouped by
+      the name of that group, those who belong to none together. The Chamber
+      has no open data service. Its site states no terms of reuse beyond a
+      disclaimer.
     license: No terms of reuse stated (disclaimer only)
     license_url: https://www.lachambre.be/kvvcr/showpage.cfm?section=/searchlist&language=fr&cfm=/site/wwwcfm/searchlist/faq.cfm?goto=infojuri
 
@@ -82,13 +82,12 @@ sources:
 
   - id: eduskunta-opendata
     name: Eduskunta - Avoin data
-    url: https://avoindata.eduskunta.fi/
+    url: https://api.eduskunta.fi/
     description: >-
       Open data of the Parliament of Finland, read through its API: the
-      seating of the plenary hall (api/v1/seating), which gives each of the
-      200 seats with the member who holds it and the code of their
-      parliamentary group. Seat counts are those members, grouped by that
-      code. The Eduskunta publishes its open data under CC BY 4.0, asking for
+      members of parliament in office, each with the parliamentary group they
+      joined last. Seat counts are those members, grouped by the code of that
+      group. The Eduskunta publishes its open data under CC BY 4.0, asking for
       its source to be given.
     license: Creative Commons Attribution 4.0 (CC BY 4.0)
     license_url: https://creativecommons.org/licenses/by/4.0/

@@ -100,7 +100,7 @@ export const tweedekamer: Fetcher = {
     BBB: "bbb",
     PvdD: "pvdd",
     "50PLUS": "50plus",
-    "Lid Keijzer": "keijzer",
+    "Groep Keijzer": "keijzer",
     Volt: "volt",
   },
   async read() {
