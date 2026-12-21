@@ -1,8 +1,7 @@
 /**
- * Finland's Parliament (Eduskunta), from its open data (source
- * eduskunta-opendata): the seating of the plenary hall, which gives each of
- * the 200 seats with the member who holds it and the code of their
- * parliamentary group.
+ * Finland's Parliament (Eduskunta), from its open data API (source
+ * eduskunta-opendata): the members in office, each with the parliamentary
+ * group they joined last.
  */
 import {
   type Fetcher,
@@ -11,50 +10,87 @@ import {
   tally,
 } from "./fetcher.ts";
 
-const SEATING_URL = "https://avoindata.eduskunta.fi/api/v1/seating/";
+/**
+ * The members in office ("Nykyinen", neither former nor suspended while they
+ * sit in the European Parliament), with their latest group alone. It asks for
+ * more members than there are seats, so as to get them all.
+ */
+const QUERY = {
+  category: "kansanedustaja",
+  expression: { property: "edustajantoimenTila", stringValue: "Nykyinen" },
+  fields: { operation: "include", list: ["viimeisinEduskuntaryhma"] },
+  maxResults: 300,
+  // The expression alone, with no text search on top of it.
+  combinedSearch: false,
+};
 
-export interface Seat {
-  /** The member's id; none for a seat nobody holds. */
-  hetekaId?: number | null;
-  /** The code of the member's parliamentary group: "kok", "sd", "r"... */
-  party?: string | null;
+const MEMBERS_URL =
+  `https://api.eduskunta.fi/api/v1/search?${new URLSearchParams(
+    { q: JSON.stringify(QUERY) },
+  )}`;
+
+/** A member's time in a parliamentary group. */
+interface Membership {
+  /** The group's code and name: "SD01~SOSIALIDEMOKRAATTINEN EDUSKUNTARYHMÄ". */
+  tunnus: string;
+  nimi: { fi: string | null };
+  /** The day it ended, null while it lasts. */
+  loppupvm: string | null;
+}
+
+interface Member {
+  viimeisinEduskuntaryhma: Membership | null;
+}
+
+export interface SearchAnswer {
+  searchMetadata: { totalResultCount: number };
+  results: { kansanedustaja: Member }[];
 }
 
 /**
- * Seats per parliamentary group, keyed by its code: one per seat held. The
- * API names groups by their code alone, which serves as their label too.
+ * Seats per parliamentary group, one per member, keyed by the group's code:
+ * the name that follows it changes when the group is renamed, the code stays.
+ * A member whose latest membership has ended belongs to no group.
  */
-export function countSeats(seats: unknown): SourceGroup[] {
-  if (!Array.isArray(seats)) {
-    throw new Error("unexpected answer: no list of seats");
+export function countMembers(answer: SearchAnswer): SourceGroup[] {
+  if (!Array.isArray(answer?.results)) {
+    throw new Error("unexpected answer: no list of members");
   }
-  const held = (seats as (Seat | null)[]).filter((seat) =>
-    seat?.hetekaId != null
-  ) as Seat[];
+  const total = answer.searchMetadata?.totalResultCount;
+  if (answer.results.length !== total) {
+    throw new Error(
+      `incomplete answer: ${answer.results.length} members out of ${total}`,
+    );
+  }
+  const memberships = answer.results.map((result) => {
+    const latest = result.kansanedustaja?.viimeisinEduskuntaryhma;
+    return latest && !latest.loppupvm ? latest : undefined;
+  });
   return tally(
-    held,
-    (seat) => seat.party ?? "",
-    (seat) => seat.party ?? "no parliamentary group",
+    memberships,
+    (membership) => membership?.tunnus.split("~")[0] ?? "",
+    (membership) =>
+      membership?.nimi.fi ?? membership?.tunnus ?? "no parliamentary group",
   );
 }
 
 export const eduskunta: Fetcher = {
   source: "eduskunta-opendata",
   groups: {
-    kok: "kok",
-    ps: "ps",
-    sd: "sdp",
-    kesk: "kesk",
-    vihr: "vihr",
-    vas: "vas",
+    KOK01: "kok",
+    PS01: "ps",
+    SD01: "sdp",
+    KESK01: "kesk",
+    VIHR01: "vihr",
+    VAS01: "vas",
     // The Swedish group (Ruotsalainen eduskuntaryhmä).
-    r: "rkp",
-    kd: "kd",
-    liik: "liik",
+    R01: "rkp",
+    KD01: "kd",
+    LIIK01: "liik",
     // Timo Vornanen's group (Eduskuntaryhmä Timo Vornanen).
-    tv: "vornanen",
+    PG61: "vornanen",
   },
   async read() {
-    return countSeats(await requestJson(SEATING_URL));
+    return countMembers(await requestJson(MEMBERS_URL) as SearchAnswer);
   },
 };

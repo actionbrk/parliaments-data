@@ -15,9 +15,10 @@ import {
   unzip,
 } from "./bundestag.ts";
 import { countDeputies as countItalianDeputies } from "./camera.ts";
+import { countDeputies as countBelgianDeputies } from "./chambre_be.ts";
 import { countDeputies, findExportUrl } from "./congreso.ts";
 import { countGroups } from "./datan.ts";
-import { countSeats as countEduskunta } from "./eduskunta.ts";
+import { countMembers as countEduskunta } from "./eduskunta.ts";
 import { parseFactions } from "./eerstekamer.ts";
 import {
   Refusal,
@@ -34,11 +35,7 @@ import {
 } from "./folketinget.ts";
 import { countMandates } from "./parlament_at.ts";
 import { countMembers } from "./parlament_ch.ts";
-import {
-  countDeputies as countPortuguese,
-  findJsonFile,
-  findLegislaturePage,
-} from "./parlamento_pt.ts";
+import { countDeputies as countPortuguese } from "./parlamento_pt.ts";
 import { countMembers as countRiksdag } from "./riksdagen.ts";
 import { countSenators } from "./senat.ts";
 import { countSenators as countItalianSenators } from "./senato.ts";
@@ -227,19 +224,26 @@ Deno.test("a dropped connection is tried again, an answer or a timeout is not", 
   }
 });
 
-Deno.test("curl: the body with the headers sent, and failures naming the URL", async () => {
+Deno.test("curl: the body with the headers sent, redirects followed, and failures naming the URL", async () => {
   const server = Deno.serve(
     { hostname: "127.0.0.1", port: 0, onListen() {} },
-    (request) =>
-      new URL(request.url).pathname === "/page"
+    (request) => {
+      const { pathname, origin } = new URL(request.url);
+      if (pathname === "/moved") return Response.redirect(`${origin}/page`);
+      return pathname === "/page"
         ? new Response(`lang=${request.headers.get("accept-language")}`)
-        : new Response("Access Denied", { status: 403 }),
+        : new Response("Access Denied", { status: 403 });
+    },
   );
   const base = `http://127.0.0.1:${server.addr.port}`;
   try {
     assertEquals(
       await requestTextWithCurl(`${base}/page`, { "Accept-Language": "es" }),
       "lang=es",
+    );
+    assertEquals(
+      await requestTextWithCurl(`${base}/moved`, { "Accept-Language": "pt" }),
+      "lang=pt",
     );
     await assertRejects(
       () => requestTextWithCurl(`${base}/denied`),
@@ -432,19 +436,68 @@ Deno.test("dati.senato.it: senators by the number ending their group's URI", () 
 Deno.test("tweedekamer.nl: seat holders by the short name of their active faction", () => {
   const factions = [
     { Id: "f1", Afkorting: "D66", NaamNL: "Democraten 66" },
-    { Id: "f2", Afkorting: "Lid Keijzer", NaamNL: "Lid Keijzer" },
+    { Id: "f2", Afkorting: "Groep Keijzer", NaamNL: "Groep Keijzer" },
   ];
   const holder = (id: string) => ({ FractieZetel: { Fractie_Id: id } });
   assertEquals(
     countSeats(factions, [holder("f1"), holder("f2"), holder("f1")]),
     [
       { key: "D66", label: "Democraten 66", seats: 2 },
-      { key: "Lid Keijzer", label: "Lid Keijzer", seats: 1 },
+      { key: "Groep Keijzer", label: "Groep Keijzer", seats: 1 },
     ],
   );
   // A seat of a faction that is not active, or of none.
   assertThrows(() => countSeats(factions, [holder("gone")]));
   assertThrows(() => countSeats(factions, [{ FractieZetel: null }]));
+});
+
+Deno.test("lachambre.be: deputies by the name of their group", () => {
+  const row = (key: string, name: string, group: string) => `
+    <tr>
+      <td class="td1">
+        <A HREF="showpage.cfm?section=/depute&language=fr&cfm=cvview54.cfm?key=${key}&lactivity=56">
+          <b>${name}</b></A>
+      </td>
+      <td class="td1">${group}</td>
+      <td class="td1"><a class="mail" href="mailto:">eb.elpmaxe@eman</a></td>
+    </tr>`;
+  const group = (code: string, name: string) =>
+    `<A HREF="showpage.cfm?section=/depute&language=fr&cfm=cvlist54.cfm?sorttype=group&namegroup=${code}&legis=56&nohtml">
+      ${name}
+    </A>`;
+  const page = (...rows: string[]) =>
+    `<table><tr><td>Les 150 Députés</td></tr></table><table>${
+      rows.join("")
+    }</table>`;
+  assertEquals(
+    countBelgianDeputies(page(
+      row("07757", "Aerts Staf", group("Ecolo%2DGroen", "Ecolo-Groen")),
+      row("O2433", "Yzermans Alain", group("cd%26v", "cd&amp;v")),
+      row("01189", "Almaci Meyrem", group("Ecolo%2DGroen", "Ecolo-Groen")),
+      row("00954", "Dedecker Jean-Marie", group("ONAFH", "INDEP")),
+    )),
+    [
+      { key: "Ecolo-Groen", label: "Ecolo-Groen", seats: 2 },
+      { key: "cd&v", label: "cd&v", seats: 1 },
+      { key: "INDEP", label: "INDEP", seats: 1 },
+    ],
+  );
+  const aerts = row("07757", "Aerts Staf", group("VB", "VB"));
+  assertThrows(
+    () => countBelgianDeputies(page(aerts, aerts)),
+    Error,
+    "deputy 07757 is listed twice",
+  );
+  assertThrows(
+    () => countBelgianDeputies(page(row("07757", "Aerts Staf", ""))),
+    Error,
+    "deputy 07757 has no group",
+  );
+  assertThrows(
+    () => countBelgianDeputies(page()),
+    Error,
+    "no deputy is listed",
+  );
 });
 
 Deno.test("eerstekamer.nl: factions and their seats from the page's links", () => {
@@ -468,25 +521,7 @@ Deno.test("eerstekamer.nl: factions and their seats from the page's links", () =
   assertThrows(() => parseFactions(link("pro", "PRO (veel zetels)")));
 });
 
-Deno.test("parlamento.pt: the legislature's page and file, deputies who sit by their latest group", () => {
-  const listing =
-    '<a href="/Cidadania/Paginas/DAInformacaoBase.aspx?t=a&amp;Path=b%2Bc">XVII Legislatura</a>' +
-    '<a href="/Cidadania/Paginas/DAInformacaoBase.aspx?t=d&amp;Path=e">XVI Legislatura</a>';
-  assertEquals(
-    findLegislaturePage(listing),
-    "https://www.parlamento.pt/Cidadania/Paginas/DAInformacaoBase.aspx?t=a&Path=b%2Bc",
-  );
-  assertThrows(() => findLegislaturePage("<html></html>"));
-
-  const page =
-    '<a href="https://app.parlamento.pt/webutils/docs/doc.xml?path=x">InformacaoBaseXVII.xml</a>' +
-    '<a href="https://app.parlamento.pt/webutils/docs/doc.txt?path=y%3D">InformacaoBaseXVII_json.txt</a>';
-  assertEquals(
-    findJsonFile(page),
-    "https://app.parlamento.pt/webutils/docs/doc.txt?path=y%3D",
-  );
-  assertThrows(() => findJsonFile("<html></html>"));
-
+Deno.test("parlamento.pt: the deputies who sit, by their latest group", () => {
   const deputy = (
     situation: string,
     end: string | null,
@@ -500,25 +535,45 @@ Deno.test("parlamento.pt: the legislature's page and file, deputies who sit by t
       gpDtFim: "2026-11-04",
     })),
   });
-  assertEquals(
-    countPortuguese({
-      GruposParlamentares: [{ sigla: "PS", nome: "Partido Socialista" }],
-      Deputados: [
-        deputy("Efetivo", null, "PS"),
-        deputy("Efetivo Temporário", null, "PSD", "PS"),
-        deputy("Efetivo Definitivo", null, "PSD"),
-        deputy("Suplente", null, "PSD"),
-        deputy("Suspenso(Eleito)", null, "PSD"),
-        deputy("Renunciou", "2026-01-01", "PSD"),
-        deputy("Efetivo", "2026-01-01", "PSD"),
-      ],
-    }),
-    [
-      { key: "PS", label: "Partido Socialista", seats: 2 },
-      { key: "PSD", label: "no group", seats: 1 },
+  const file = {
+    DetalheLegislatura: { sigla: "XVII", dtfim: null },
+    GruposParlamentares: [{ sigla: "PS", nome: "Partido Socialista" }],
+    Deputados: [
+      deputy("Efetivo", null, "PS"),
+      deputy("Efetivo Temporário", null, "PSD", "PS"),
+      deputy("Efetivo Definitivo", null, "PSD"),
+      deputy("Suplente", null, "PSD"),
+      deputy("Suspenso(Eleito)", null, "PSD"),
+      deputy("Renunciou", "2026-01-01", "PSD"),
+      deputy("Efetivo", "2026-01-01", "PSD"),
     ],
+  };
+  assertEquals(countPortuguese(file, "2026-11-06"), [
+    { key: "PS", label: "Partido Socialista", seats: 2 },
+    { key: "PSD", label: "no group", seats: 1 },
+  ]);
+  assertThrows(() => countPortuguese({} as never, "2026-11-06"));
+
+  // A file that no longer describes the Assembly: the address is to replace.
+  assertThrows(
+    () =>
+      countPortuguese(
+        { ...file, DetalheLegislatura: { sigla: "XVII", dtfim: "2026-11-01" } },
+        "2026-11-06",
+      ),
+    Error,
+    "the XVII legislature ended on 2026-11-01: replace FILE_URL",
   );
-  assertThrows(() => countPortuguese({} as never));
+  assertThrows(
+    () => countPortuguese(file, "2027-02-01"),
+    Error,
+    "the file was last generated on 2026-11-04: replace FILE_URL",
+  );
+  assertThrows(
+    () => countPortuguese({ ...file, Deputados: [] }, "2026-11-06"),
+    Error,
+    "the file was last generated on an unknown day",
+  );
 });
 
 /** A one-file ZIP archive, as the Bundestag's: `content` stored or deflated. */
@@ -679,27 +734,42 @@ Deno.test("oda.ft.dk: the day in Copenhagen, members by group, the groups of one
   assertThrows(() => countFolketing(groups, [membership(10, 9, "2026-10-06")]));
 });
 
-Deno.test("avoindata.eduskunta.fi: the seats held, by the code of their member's group", () => {
-  const seat = (hetekaId: number | null, party: string | null) => ({
-    hetekaId,
-    seatNumber: 1,
-    party,
+Deno.test("api.eduskunta.fi: the members in office, by the code of their group", () => {
+  const member = (tunnus: string, fi: string, loppupvm: string | null) => ({
+    kansanedustaja: {
+      viimeisinEduskuntaryhma: { tunnus, nimi: { fi }, loppupvm },
+    },
+  });
+  const answer = (...results: ReturnType<typeof member>[]) => ({
+    searchMetadata: { totalResultCount: results.length },
+    results,
   });
   assertEquals(
-    countEduskunta([
-      seat(1, "kok"),
-      seat(2, "r"),
-      seat(3, "kok"),
-      // A seat nobody holds.
-      seat(null, null),
-    ]),
-    [{ key: "kok", label: "kok", seats: 2 }, {
-      key: "r",
-      label: "r",
-      seats: 1,
-    }],
+    countEduskunta(answer(
+      member("KOK01~KANSALLISEN KOKOOMUKSEN", "Kokoomuksen ryhmä", null),
+      member("R01~RUOTSALAINEN", "Ruotsalainen eduskuntaryhmä", null),
+      // The same group under an earlier name.
+      member("KOK01~KOKOOMUKSEN", "Kokoomuksen eduskuntaryhmä", null),
+      // Out of the group they were last in.
+      member("R01~RUOTSALAINEN", "Ruotsalainen eduskuntaryhmä", "2026-12-01"),
+    )),
+    [
+      { key: "KOK01", label: "Kokoomuksen ryhmä", seats: 2 },
+      { key: "R01", label: "Ruotsalainen eduskuntaryhmä", seats: 1 },
+      { key: "", label: "no parliamentary group", seats: 1 },
+    ],
   );
-  assertThrows(() => countEduskunta({ message: "Not found" }));
+  // Fewer members than the search found, or no list at all.
+  assertThrows(
+    () =>
+      countEduskunta({
+        searchMetadata: { totalResultCount: 200 },
+        results: [],
+      }),
+    Error,
+    "0 members out of 200",
+  );
+  assertThrows(() => countEduskunta({ message: "Not found" } as never));
 });
 
 Deno.test("data.riksdagen.se: the members serving, by party, a list of one included", () => {

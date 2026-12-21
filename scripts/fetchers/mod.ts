@@ -8,6 +8,7 @@
 import { althingi } from "./althingi.ts";
 import { bundestag } from "./bundestag.ts";
 import { camera } from "./camera.ts";
+import { chambreBe } from "./chambre_be.ts";
 import { congreso } from "./congreso.ts";
 import { datan } from "./datan.ts";
 import { eduskunta } from "./eduskunta.ts";
@@ -28,6 +29,7 @@ export type { Fetcher, SourceGroup } from "./fetcher.ts";
 export const FETCHERS: Readonly<Record<string, Fetcher>> = {
   "aut/lower": parlamentAt("NR"),
   "aut/upper": parlamentAt("BR"),
+  "bel/lower": chambreBe,
   "che/lower": parlamentCh(1),
   "che/upper": parlamentCh(2),
   "deu/lower": bundestag,

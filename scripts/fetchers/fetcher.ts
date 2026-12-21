@@ -55,9 +55,8 @@ const TIMEOUT_MS = 90_000;
 /**
  * The pauses before each new attempt at a request whose connection failed: a
  * request gets one attempt more than there are pauses. Sources cut a
- * connection now and then (parlamento.pt closes some without the TLS
- * close_notify, and the next attempt goes through), which would otherwise
- * fail a whole run. Exported so that the tests need not wait.
+ * connection now and then, which would otherwise fail a whole run. Exported
+ * so that the tests need not wait.
  */
 export const RETRY = { delaysMs: [1_000, 3_000] };
 
@@ -222,10 +221,14 @@ export function requestBytes(
 
 /**
  * The body of `url` as text, read with curl instead of fetch, sending
- * `headers`. For a source whose bot protection refuses Deno's fetch whatever
- * headers it sends, telling clients apart by their TLS and HTTP/2 handshakes,
- * but lets curl through. Fails as requestText does, on any answer but a 2xx
- * and on a source that hangs, naming the URL; it makes a single attempt.
+ * `headers`. For two kinds of sources: one whose bot protection refuses Deno's
+ * fetch whatever headers it sends, telling clients apart by their TLS and
+ * HTTP/2 handshakes, but lets curl through; and one whose server drops the
+ * connection as soon as it has answered, without closing TLS (close_notify),
+ * which fetch often reports as a failure and curl doesn't, the answer being
+ * complete. Follows redirects and fails as requestText does, on any answer
+ * but a 2xx and on a source that hangs, naming the URL; it makes a single
+ * attempt.
  */
 export async function requestTextWithCurl(
   url: string,
@@ -236,6 +239,7 @@ export async function requestTextWithCurl(
       "--silent",
       "--show-error",
       "--fail",
+      "--location",
       "--compressed",
       "--max-time",
       String(TIMEOUT_MS / 1000),

@@ -6,20 +6,37 @@
  */
 import {
   type Fetcher,
-  requestJson,
-  requestText,
+  parseJson,
+  requestTextWithCurl,
   type SourceGroup,
   tally,
 } from "./fetcher.ts";
 
-const ORIGIN = "https://www.parlamento.pt";
+/**
+ * The page listing the legislatures' files, newest first: a legislature's
+ * page, then the file "InformacaoBase…_json.txt" linked from it. For a person
+ * only: www.parlamento.pt refuses GitHub's machines.
+ */
+const LISTING_URL =
+  "https://www.parlamento.pt/Cidadania/Paginas/DAInformacaoBase.aspx";
 
 /**
- * The page listing the legislatures' files, newest first. The files' own
- * addresses carry encrypted tokens, so they are found from here: the page of
- * the first legislature, then the JSON file linked from it.
+ * The file of the current legislature, on the Assembly's file server, which
+ * answers its latest version. The address holds an encrypted token: it can't
+ * be worked out, but it doesn't change either (those of December 2025 still
+ * worked a year later). To replace at each new legislature, from LISTING_URL.
  */
-const LISTING_URL = `${ORIGIN}/Cidadania/Paginas/DAInformacaoBase.aspx`;
+const FILE_URL =
+  "https://app.parlamento.pt/webutils/docs/doc.txt?path=5zyAbVC5P5iHxLFX4dvvYn4459K3M9lWQH%2fDcO4IKLXMkN5Hq425yPeRcYFgb%2bc9DlwE0R6cUU5It3LijJBhLPUtaTjLFF9s8dGGHH0M4uqbYAe%2fs5fZg%2fUtcGhKciBr2UtOK4Ni3dUZ7gP9e5liyqHrAZAq7gSTC0sOd09nqPmhcE4irF1LnPUOWEkBTMZ0vShEUbCe7xVRvZrVB92ezvEC1kU%2bR97%2f0dzjL1wDss6Axa1dI2UbSwuzK3uQ3NGl%2feA6BlJaGr3k3zpVIsFoUskWmsgn6ZiIAfMLO1mKE8pmm%2bwMQT7ymW8%2bOSPw51PEFpUPFEU6KqvWL%2bkPKgv9qt4MytM%2fqFtBAbe4DDF%2f3sXzYYGU6GO2UASQhaA2ESwUMofHxV52YK52uXEunzHZZg%3d%3d&fich=InformacaoBaseXVII_json.txt&Inline=true";
+
+/**
+ * The oldest file to trust, in days. The Assembly keeps generating it anew:
+ * an old one means that it now publishes it at another address.
+ */
+const MAX_AGE_DAYS = 60;
+
+const REPLACE_FILE_URL =
+  `replace FILE_URL in scripts/fetchers/parlamento_pt.ts with the address of the current legislature's JSON file, linked from ${LISTING_URL}`;
 
 /** The situations (sioDes) of a deputy who sits, as opposed to a substitute. */
 const SITTING = ["Efetivo", "Efetivo Temporário", "Efetivo Definitivo"];
@@ -32,6 +49,8 @@ interface Situation {
 interface Membership {
   gpSigla: string;
   gpDtInicio: string;
+  /** For a membership that lasts, the day the file was generated. */
+  gpDtFim: string | null;
 }
 
 export interface Deputy {
@@ -40,45 +59,50 @@ export interface Deputy {
 }
 
 export interface BaseInformation {
+  /** The legislature: its number, and the day it ended, null until then. */
+  DetalheLegislatura: { sigla: string; dtfim: string | null };
   Deputados: Deputy[];
   GruposParlamentares?: { sigla: string; nome: string }[];
-}
-
-function decodeEntities(value: string): string {
-  return value.replaceAll("&amp;", "&");
-}
-
-/** The address of the first link whose text is `text`. */
-function findLink(html: string, text: RegExp, what: string): string {
-  for (
-    const link of html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)
-  ) {
-    if (text.test(link[2].replace(/<[^>]*>/g, "").trim())) {
-      return new URL(decodeEntities(link[1]), LISTING_URL).href;
-    }
-  }
-  throw new Error(`no ${what} is linked from ${LISTING_URL}`);
-}
-
-/** The page of the current (first listed) legislature, from the listing. */
-export function findLegislaturePage(html: string): string {
-  return findLink(html, /^[IVXL]+ Legislatura$/, "legislature");
-}
-
-/** The JSON file of a legislature, from its page. */
-export function findJsonFile(html: string): string {
-  return findLink(html, /^InformacaoBase\w*_json\.txt$/, "JSON file");
 }
 
 /**
  * Seats per group, keyed by its abbreviation (sigla): one per deputy sitting
  * now, in the group they joined last. The end date of a membership is no
  * guide, since the file sets it to the day it was generated for everyone.
+ *
+ * Fails on a file that no longer describes the Assembly on `today`
+ * (YYYY-MM-DD): that of a legislature which ended, or one left to age.
  */
-export function countDeputies(data: BaseInformation): SourceGroup[] {
-  if (!Array.isArray(data?.Deputados)) {
-    throw new Error('unexpected file: no "Deputados" list');
+export function countDeputies(
+  data: BaseInformation,
+  today: string,
+): SourceGroup[] {
+  if (!Array.isArray(data?.Deputados) || !data.DetalheLegislatura) {
+    throw new Error(
+      'unexpected file: no "Deputados" list or no "DetalheLegislatura"',
+    );
   }
+  const { sigla, dtfim } = data.DetalheLegislatura;
+  if (dtfim) {
+    throw new Error(
+      `the ${sigla} legislature ended on ${dtfim}: ${REPLACE_FILE_URL}`,
+    );
+  }
+  const generated = data.Deputados
+    .flatMap((deputy) => deputy.DepGP ?? [])
+    .reduce(
+      (latest, { gpDtFim }) => gpDtFim && gpDtFim > latest ? gpDtFim : latest,
+      "",
+    );
+  const age = (Date.parse(today) - Date.parse(generated)) / 86_400_000;
+  if (!(age <= MAX_AGE_DAYS)) {
+    throw new Error(
+      `the file was last generated on ${
+        generated || "an unknown day"
+      }: ${REPLACE_FILE_URL}`,
+    );
+  }
+
   const names = new Map(
     (data.GruposParlamentares ?? []).map((group) => [group.sigla, group.nome]),
   );
@@ -119,8 +143,10 @@ export const parlamentoPt: Fetcher = {
     Ninsc: "ninsc",
   },
   async read() {
-    const page = findLegislaturePage(await requestText(LISTING_URL));
-    const file = findJsonFile(await requestText(page));
-    return countDeputies(await requestJson(file) as BaseInformation);
+    // With curl: the server drops its connections without closing TLS, which
+    // fetch takes for a failure more often than not.
+    const file = parseJson(FILE_URL, await requestTextWithCurl(FILE_URL));
+    const today = new Date().toISOString().slice(0, 10);
+    return countDeputies(file as BaseInformation, today);
   },
 };
