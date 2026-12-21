@@ -81,6 +81,7 @@ Every change merged into `main` is validated, then published as a single JSON do
           "wikipedia": "https://en.wikipedia.org/wiki/National_Assembly_(France)",
           "seats": 577,
           "vacant": 0,                  always present, 0 when the file leaves it out
+          "update_method": "automatic", or "manual" (see below)
           "groups": [ … ],              as in the chamber file
           …
         }
@@ -91,6 +92,8 @@ Every change merged into `main` is validated, then published as a single JSON do
 ```
 
 Fields are named as in the YAML files. Within a version, fields are only ever added: removing one or changing its meaning publishes a new version, under its own URL. `/v2/` replaced `/v1/` when parties were linked to other datasets through PolPaL rather than Party Facts: each party carries its `polpal_id` where `/v1/` carried a `partyfacts_id`, and `/v1/` is no longer published. In `/v2/`, a source's `description` is also given as `citation`, the name it was first published under: read `description`, as the next version will drop the other. To know whether anything changed since you last read it, compare `commit`. GitHub Pages may take about ten minutes to serve a new version after a merge.
+
+A chamber's `update_method`, which only this document has, says how its seat counts are kept up to date: `automatic` when a program reads them from the source every day (see [Updates](#updates)), `manual` when a person enters them. `automatic` doesn't mean that the last reading succeeded: a chamber whose source can't be read keeps its last counts, and their `updated` date.
 
 ## Updates
 

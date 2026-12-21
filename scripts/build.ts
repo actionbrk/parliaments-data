@@ -11,6 +11,7 @@
  */
 import { dirname, join } from "@std/path";
 
+import { FETCHERS } from "./fetchers/mod.ts";
 import {
   type ChamberType,
   type Dataset,
@@ -38,6 +39,12 @@ export type PublicParty = Party;
 /** A group as in its chamber file; toPublicDataset sets its keys' order. */
 export type PublicGroup = Group;
 
+/**
+ * How a chamber's seat counts are kept up to date: read from its source every
+ * day by a program, its fetcher, or entered by hand.
+ */
+export type UpdateMethod = "automatic" | "manual";
+
 export interface PublicChamber {
   type: ChamberType;
   name: string;
@@ -47,6 +54,11 @@ export interface PublicChamber {
   /** Always present in the JSON, 0 when the chamber file leaves it out. */
   vacant: number;
   source: string;
+  /**
+   * Not in the chamber file: it follows from the chamber having a fetcher or
+   * not. "automatic" doesn't say that the last reading succeeded.
+   */
+  update_method: UpdateMethod;
   updated: string;
   groups: PublicGroup[];
 }
@@ -117,6 +129,9 @@ export function toPublicDataset(
         seats: chamber.seats,
         vacant: chamber.vacant ?? 0,
         source: chamber.source,
+        update_method: Object.hasOwn(FETCHERS, `${code}/${type}`)
+          ? "automatic"
+          : "manual",
         updated: chamber.updated,
         groups: chamber.groups.map((group) => ({
           id: group.id,
@@ -157,12 +172,15 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
           escapeHtml(source.license)
         }</a>`
         : "";
+      const byHand = chamber.update_method === "manual"
+        ? " · entered by hand"
+        : "";
       return `        <tr>
           <td>
             <div><strong>${escapeHtml(country.name)}</strong> · <a href="${
         escapeHtml(chamber.wikipedia)
       }">${escapeHtml(chamber.name)}</a>${local}</div>
-            <div class="muted small">${credit}</div>
+            <div class="muted small">${credit}${byHand}</div>
           </td>
           <td class="date">${escapeHtml(chamber.updated)}</td>
         </tr>`;
@@ -236,7 +254,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
   </head>
   <body>
     <h1>parliaments-data</h1>
-    <p>Open data on the current composition of national parliaments: how many seats each parliamentary group holds, which parties those groups are made of, and where the numbers come from. Most chambers are read daily from their parliament's open data, and every change is reviewed before it is published here.${history}</p>
+    <p>Open data on the current composition of national parliaments: how many seats each parliamentary group holds, which parties those groups are made of, and where the numbers come from. Chambers are read daily from their parliament's open data, except those marked “entered by hand” below, and every change is reviewed before it is published here.${history}</p>
 
     <h2>Data</h2>
     <p><a href="v${FORMAT_VERSION}/parliaments.json"><code>v${FORMAT_VERSION}/parliaments.json</code></a> holds every chamber below, its groups and their parties, and the source of each seat count, in one JSON document. Built${commit} on ${

@@ -67,7 +67,7 @@ Chambers with a fetcher (`scripts/fetchers/mod.ts`) get a pull request on their 
    - `color`: the colour the group is usually shown in, as `#RRGGBB`;
    - `parties`: the ids, from `country.yaml`, of the parties the group is made of. Use `[]` for a group tied to no party, such as non-attached members. See [Linking a group to its parties](#linking-a-group-to-its-parties);
    - `parties_source`: where that link can be checked, required as soon as `parties` lists a party.
-4. **Its fetcher** (optional), when the source can be read by a program: a module in `scripts/fetchers/`, named after the source's id, that reads the seat counts and maps each of the source's group keys (a code, or the group's name) to the group's id, registered in `scripts/fetchers/mod.ts`. The tests check that it reaches every group of the chamber file. The daily fetch then keeps the chamber up to date.
+4. **Its fetcher** (optional), when the source can be read by a program: a module in `scripts/fetchers/`, named after the source's id, that reads the seat counts and maps each of the source's group keys (a code, or the group's name) to the group's id, registered in `scripts/fetchers/mod.ts`. The tests check that it reaches every group of the chamber file. The daily fetch then keeps the chamber up to date. Without a fetcher, the chamber is published as entered by hand (`update_method`).
 5. **[SOURCES.md](SOURCES.md).** Say there how the chamber's seat counts are read: the addresses requested, what they answer and how the seats are counted, or, without a fetcher, where a person reads them. The tests check that every chamber file is named there.
 
 ## Linking a group to its parties
