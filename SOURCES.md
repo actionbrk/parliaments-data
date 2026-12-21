@@ -4,14 +4,14 @@ This page explains, chamber by chamber, how the seat counts in `data/` are obtai
 
 ## How a reading works
 
-18 of the 20 chambers are read by a program, every day at 06:17 UTC, by the [Fetch](.github/workflows/fetch.yml) workflow. For each chamber, a module in [`scripts/fetchers/`](scripts/fetchers/) sends one or a few HTTP requests to the parliament's open data, and gets back either:
+19 of the 20 chambers are read by a program, every day at 06:17 UTC, by the [Fetch](.github/workflows/fetch.yml) workflow. For each chamber, a module in [`scripts/fetchers/`](scripts/fetchers/) sends one or a few HTTP requests to the parliament's open data, and gets back either:
 
 - **the members who sit now**, each with their parliamentary group: one seat is counted per member, under that group. Most sources are of this kind;
 - or **the number of seats of each group**, given as such: nothing is counted (France's National Assembly, the Dutch Senate).
 
 Each group is recognised by the code or the name the source gives it, which the fetcher maps to the group's id in the chamber file. Seats nobody was counted for are `vacant`: the chamber's size, written in its file, minus the seats counted. Any change is proposed as a pull request, which a maintainer checks against the source before it is merged and published. A group the source names but the file doesn't list, or a reading that leaves suspiciously many seats vacant, stops the update until a person has looked: see [Updates](README.md#updates).
 
-The two Belgian chambers publish no open data: a person reads their numbers from the parliament's own documents and enters them by hand.
+The Belgian Senate is the exception: it publishes no open data, and its website turns programs away. A person reads its numbers there and enters them by hand.
 
 Only seat counts are read this way. The rest of the files (which parties a group is made of, names, colours, links to Wikipedia) is maintained by hand, each link between a group and its parties with its own source, in `parties_source`.
 
@@ -21,10 +21,10 @@ Only seat counts are read this way. The rest of the files (which parties a group
 | ------------------------------------------------------ | ------------------------------------------------ | ------------------------------- |
 | [Austria · National Council](#austria)                 | the Parliament's open data API (JSON)            | its members                     |
 | [Austria · Federal Council](#austria)                  | the same                                         | its members                     |
-| [Belgium · Chamber of Representatives](#belgium)       | a PDF, by hand                                   | the seats of each group         |
+| [Belgium · Chamber of Representatives](#belgium)       | a web page (HTML)                                | its members                     |
 | [Belgium · Senate](#belgium)                           | a web page, by hand                              | the seats of each group         |
 | [Denmark · Folketing](#denmark)                        | the Folketing's OData API (JSON)                 | the groups' memberships         |
-| [Finland · Parliament](#finland)                       | the Eduskunta's open data API (JSON)             | the seats of the plenary hall   |
+| [Finland · Parliament](#finland)                       | the Eduskunta's open data API (JSON)             | its members                     |
 | [France · National Assembly](#france)                  | a dataset on data.gouv.fr (CSV)                  | the seats of each group         |
 | [France · Senate](#france)                             | the Senate's API (JSON)                          | its members                     |
 | [Germany · Bundestag](#germany)                        | the Bundestag's open data (XML in a ZIP archive) | every member since 1949         |
@@ -53,11 +53,15 @@ Code `A` gathers the members of no club. In the Federal Council, that is where t
 
 ## Belgium
 
-Neither chamber is read automatically: neither has an open data service.
+Neither chamber has an open data service.
 
-**Chamber of Representatives** ([`data/bel/lower.yaml`](data/bel/lower.yaml)). The Chamber publishes its political composition as a parliamentary document, "DOC 56 0003", a [PDF](https://www.lachambre.be/site/wwwcfm/flwb/lastpdf.cfm?lang=F&dossierID=3) it replaces whenever the composition changes. It gives the number of members of each political group, and those who belong to none. A person reads it and updates the file.
+**Chamber of Representatives** ([`data/bel/lower.yaml`](data/bel/lower.yaml)), read by [`chambre_be.ts`](scripts/fetchers/chambre_be.ts).
 
-**Senate** ([`data/bel/upper.yaml`](data/bel/upper.yaml)). The Senate's [page on its composition](https://www.senate.be/www/?MIval=/WieIsWie/Samenstelling&LANG=fr) gives the number of senators of each political group as things stand ("situation actuelle"). It is read and entered by hand too.
+One request to the page of the Chamber's website that lists its 150 members, ["Les 150 Députés"](https://www.lachambre.be/kvvcr/showpage.cfm?section=/depute&language=fr&cfm=/site/wwwcfm/depute/cvlist54.cfm), each with the name of their political group. One seat is counted per member, under that name. The members who belong to no group are listed as `INDEP`, or under their party (`DéFI`): they are counted together. To check a reading, the Chamber also publishes its political composition as a parliamentary document, "DOC 56 0003", a [PDF](https://www.lachambre.be/site/wwwcfm/flwb/lastpdf.cfm?lang=F&dossierID=3) it replaces whenever the composition changes.
+
+**Senate** ([`data/bel/upper.yaml`](data/bel/upper.yaml)), entered by hand.
+
+The Senate's [page on its composition](https://www.senate.be/www/?MIval=/WieIsWie/Samenstelling&LANG=fr) gives the number of senators of each political group as things stand ("situation actuelle"). The website answers programs with a check that only a browser passes, so a person reads the page and updates the file.
 
 ## Denmark
 
@@ -74,7 +78,9 @@ Both are read page by page, as the API serves them. One seat is counted per pers
 
 **Parliament (Eduskunta)** ([`data/fin/unicameral.yaml`](data/fin/unicameral.yaml)), read by [`eduskunta.ts`](scripts/fetchers/eduskunta.ts).
 
-One request to the Eduskunta's open data API: [`https://avoindata.eduskunta.fi/api/v1/seating/`](https://avoindata.eduskunta.fi/api/v1/seating/). It answers, in JSON, the 200 seats of the plenary hall, each with the member who holds it (`hetekaId`) and the code of their parliamentary group (`party`: `kok`, `sd`, `r`…). One seat is counted per seat held, under that code.
+One request to the Eduskunta's [open data API](https://api.eduskunta.fi/): a [search](https://api.eduskunta.fi/api/v1/search?q=%7B%22category%22%3A%22kansanedustaja%22%2C%22expression%22%3A%7B%22property%22%3A%22edustajantoimenTila%22%2C%22stringValue%22%3A%22Nykyinen%22%7D%2C%22fields%22%3A%7B%22operation%22%3A%22include%22%2C%22list%22%3A%5B%22viimeisinEduskuntaryhma%22%5D%7D%2C%22maxResults%22%3A300%2C%22combinedSearch%22%3Afalse%7D) for the members of parliament in office (`edustajantoimenTila`: `Nykyinen`). It answers them in JSON, each with the parliamentary group they joined last (`viimeisinEduskuntaryhma`). One seat is counted per member, under the code their group's id begins with (`KOK01`, `SD01`, `R01`…), which stays the same when the group is renamed. A member whose latest membership has ended (`loppupvm`) belongs to no group.
+
+This API replaces the one at `avoindata.eduskunta.fi`, which the Eduskunta says it will close in the autumn of 2027, and which refuses GitHub's machines.
 
 ## France
 
@@ -183,11 +189,9 @@ One request to the Storting's open data: [`https://data.stortinget.no/eksport/da
 
 **Assembly of the Republic** ([`data/prt/unicameral.yaml`](data/prt/unicameral.yaml)), read by [`parlamento_pt.ts`](scripts/fetchers/parlamento_pt.ts).
 
-The Assembly's open data publishes, for each legislature, a file of "Informação Base" listing every deputy who has sat in it. The file's address carries an encrypted token, so it is found by following links:
+The Assembly's open data publishes, for each legislature, a file of "Informação Base" listing every deputy who has sat in it, substitutes included, with their situation and their groups over time. One request downloads the current legislature's JSON file from the Assembly's file server, `app.parlamento.pt`.
 
-1. The [list of legislatures](https://www.parlamento.pt/Cidadania/Paginas/DAInformacaoBase.aspx), newest first: the link to the first one ("XVII Legislatura", say).
-2. That legislature's page: the link to its JSON file (`InformacaoBase…_json.txt`).
-3. The file itself: every deputy of the legislature, substitutes included, with their situation and their groups over time.
+The file's address carries an encrypted token: it can't be worked out, but it stays the same while the file is updated. It is written in the fetcher (`FILE_URL`), where a person replaces it at each new legislature, since the website that links to it, `www.parlamento.pt`, refuses GitHub's machines. The new address is found from the [list of legislatures](https://www.parlamento.pt/Cidadania/Paginas/DAInformacaoBase.aspx), newest first: the page of the first one ("XVII Legislatura", say) links to its JSON file (`InformacaoBase…_json.txt`). Until then, the reading fails and says so: the file gives the day its legislature ended, and one that has not been updated for 60 days is refused too.
 
 A deputy counts if they sit now: they have a situation with no end date that is `Efetivo`, `Efetivo Temporário` or `Efetivo Definitivo`. Substitutes who don't sit and suspended deputies don't count. A deputy's seat goes to the group they joined last, by its abbreviation (`PSD`, `CH`, `PS`…): the end dates of group memberships are no guide, as the file sets them all to the day it was generated.
 

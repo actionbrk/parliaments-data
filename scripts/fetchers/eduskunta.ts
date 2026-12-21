@@ -11,9 +11,10 @@ import {
 } from "./fetcher.ts";
 
 /**
- * The members in office ("Nykyinen", neither former nor suspended while they
- * sit in the European Parliament), with their latest group alone. It asks for
- * more members than there are seats, so as to get them all.
+ * The members in office ("Nykyinen"), with their latest group alone: neither
+ * the former ones nor those whose mandate is suspended, while they sit in the
+ * European Parliament say. It asks for more members than there are seats, so
+ * as to get them all.
  */
 const QUERY = {
   category: "kansanedustaja",
@@ -24,10 +25,8 @@ const QUERY = {
   combinedSearch: false,
 };
 
-const MEMBERS_URL =
-  `https://api.eduskunta.fi/api/v1/search?${new URLSearchParams(
-    { q: JSON.stringify(QUERY) },
-  )}`;
+const PARAMETERS = new URLSearchParams({ q: JSON.stringify(QUERY) });
+const MEMBERS_URL = `https://api.eduskunta.fi/api/v1/search?${PARAMETERS}`;
 
 /** A member's time in a parliamentary group. */
 interface Membership {
