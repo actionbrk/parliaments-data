@@ -11,6 +11,7 @@
  */
 import { dirname, join } from "@std/path";
 
+import { FETCHERS } from "./fetchers/mod.ts";
 import {
   type ChamberType,
   type Dataset,
@@ -38,6 +39,12 @@ export type PublicParty = Party;
 /** A group as in its chamber file; toPublicDataset sets its keys' order. */
 export type PublicGroup = Group;
 
+/**
+ * How a chamber's seat counts are kept up to date: read daily from its source
+ * by a program, whether or not the last reading succeeded, or entered by hand.
+ */
+export type UpdateMethod = "automatic" | "manual";
+
 export interface PublicChamber {
   type: ChamberType;
   name: string;
@@ -47,6 +54,8 @@ export interface PublicChamber {
   /** Always present in the JSON, 0 when the chamber file leaves it out. */
   vacant: number;
   source: string;
+  /** Not in the chamber file: "automatic" when the chamber has a fetcher. */
+  update_method: UpdateMethod;
   updated: string;
   groups: PublicGroup[];
 }
@@ -117,6 +126,9 @@ export function toPublicDataset(
         seats: chamber.seats,
         vacant: chamber.vacant ?? 0,
         source: chamber.source,
+        update_method: Object.hasOwn(FETCHERS, `${code}/${type}`)
+          ? "automatic"
+          : "manual",
         updated: chamber.updated,
         groups: chamber.groups.map((group) => ({
           id: group.id,
@@ -138,6 +150,25 @@ function escapeHtml(value: string | number): string {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+/** What the landing page says of each update method, and the icon it shows. */
+const METHODS: Record<UpdateMethod, { meaning: string; paths: string }> = {
+  // A circular arrow.
+  automatic: {
+    meaning: "read daily by a program",
+    paths: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M18 2v4.5h-4.5"/>',
+  },
+  // A pencil.
+  manual: {
+    meaning: "entered by hand",
+    paths: '<path d="m4 20 1-4L16 5l3 3L8 19z"/><path d="m13.5 7.5 3 3"/>',
+  },
+};
+
+/** An update method's icon; its title is its tooltip and its accessible name. */
+function methodIcon({ meaning, paths }: typeof METHODS[UpdateMethod]): string {
+  return `<svg class="icon" role="img" viewBox="0 0 24 24"><title>${meaning}</title>${paths}</svg>`;
 }
 
 /** The landing page: where the JSON is, and what it covers. */
@@ -164,7 +195,9 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       }">${escapeHtml(chamber.name)}</a>${local}</div>
             <div class="muted small">${credit}</div>
           </td>
-          <td class="date">${escapeHtml(chamber.updated)}</td>
+          <td class="date">${methodIcon(METHODS[chamber.update_method])} ${
+        escapeHtml(chamber.updated)
+      }</td>
         </tr>`;
     })
   );
@@ -187,6 +220,11 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       escapeHtml(`${repoUrl}/blob/main/SOURCES.md`)
     }">SOURCES.md</a>.</p>`
     : "";
+  // The meanings are written out next to the icons, hence hidden here from
+  // screen readers, which would read them twice.
+  const legend = Object.values(METHODS).map((method) =>
+    `<span aria-hidden="true">${methodIcon(method)}</span> ${method.meaning}`
+  ).join(" · ");
   const history = repoUrl
     ? ` Earlier states are kept in <a href="${
       escapeHtml(`${repoUrl}/commits/main/data`)
@@ -232,6 +270,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
       th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
       .date { white-space: nowrap; font-variant-numeric: tabular-nums; }
       .small { font-size: 0.875rem; }
+      .icon { width: 1em; height: 1em; vertical-align: -0.125em; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     </style>
   </head>
   <body>
@@ -244,6 +283,7 @@ export function renderIndex(data: PublicDataset, repoUrl?: string): string {
   }.</p>
 
     <h2>Chambers</h2>${howRead}
+    <p class="muted small">${legend}</p>
     <div class="table">
       <table>
         <thead>

@@ -81,6 +81,7 @@ Every change merged into `main` is validated, then published as a single JSON do
           "wikipedia": "https://en.wikipedia.org/wiki/National_Assembly_(France)",
           "seats": 577,
           "vacant": 0,                  always present, 0 when the file leaves it out
+          "update_method": "automatic", or "manual" (see below)
           "groups": [ … ],              as in the chamber file
           …
         }
@@ -92,9 +93,11 @@ Every change merged into `main` is validated, then published as a single JSON do
 
 Fields are named as in the YAML files. Within a version, fields are only ever added: removing one or changing its meaning publishes a new version, under its own URL. `/v2/` replaced `/v1/` when parties were linked to other datasets through PolPaL rather than Party Facts: each party carries its `polpal_id` where `/v1/` carried a `partyfacts_id`, and `/v1/` is no longer published. In `/v2/`, a source's `description` is also given as `citation`, the name it was first published under: read `description`, as the next version will drop the other. To know whether anything changed since you last read it, compare `commit`. GitHub Pages may take about ten minutes to serve a new version after a merge.
 
+A chamber's `update_method`, which only this document has, says how its seat counts are kept up to date: `automatic` when a program reads them from the source every day (see [Updates](#updates)), `manual` when a person enters them. `automatic` doesn't mean that the last reading succeeded: a chamber whose source can't be read keeps its last counts, and their `updated` date.
+
 ## Updates
 
-Every day, the [Fetch](.github/workflows/fetch.yml) workflow reads each chamber's seat counts from its source, the parliament's open data, as [SOURCES.md](SOURCES.md) describes chamber by chamber, and proposes any change as a pull request: one per chamber, titled after it, from the branch `fetch/<country>-<chamber>`, for a maintainer to check against the source and merge. Until then, the pull request follows the source: a later change replaces its commit, and a source back to the counts on `main` closes it, labelled `fetch: withdrawn`. Counts turned down by closing a pull request without merging are not proposed again, whatever else changes in the file; labelling that pull request `fetch: withdrawn` lets them be proposed again. A pull request someone else pushed to is left alone.
+Every day, the [Fetch](.github/workflows/fetch.yml) workflow reads the seat counts of each chamber that has a fetcher (`scripts/fetchers/mod.ts`) from its source, the parliament's open data, as [SOURCES.md](SOURCES.md) describes chamber by chamber, and proposes any change as a pull request: one per chamber, titled after it, from the branch `fetch/<country>-<chamber>`, for a maintainer to check against the source and merge. Until then, the pull request follows the source: a later change replaces its commit, and a source back to the counts on `main` closes it, labelled `fetch: withdrawn`. Counts turned down by closing a pull request without merging are not proposed again, whatever else changes in the file; labelling that pull request `fetch: withdrawn` lets them be proposed again. A pull request someone else pushed to is left alone.
 
 Only seats change that way: each group's `seats`, `vacant`, and `updated`, set to the day the new counts were read. A group left with no member is removed from the file; its key stays in the fetcher, so that if the source reports members for it again, the run stops until a person adds the group back. A group the source reports but the chamber file doesn't list stops that chamber's run too, as does a reading leaving more than a tenth of the chamber vacant, more than the file records (a truncated export, a dissolved chamber): both need a person, to add the group as [Adding a chamber](CONTRIBUTING.md#adding-a-chamber) describes, or to judge the reading. If it is right, write its counts into the file by hand, `vacant` included: later readings with no more vacancies then go through. The run fails and says why; the other chambers carry on.
 

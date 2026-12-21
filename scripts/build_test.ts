@@ -69,6 +69,23 @@ Deno.test("a chamber carries its Wikipedia article", () => {
   assertEquals(chamber.wikipedia, "https://en.wikipedia.org/wiki/Assembly");
 });
 
+/** DATASET, and the same country as France, whose lower chamber has a fetcher. */
+const WITH_FETCHER: Dataset = {
+  ...DATASET,
+  countries: [
+    ...DATASET.countries,
+    { ...DATASET.countries[0], code: "fra" },
+  ],
+};
+
+Deno.test("a chamber says whether a program or a person updates its seats", () => {
+  const { countries } = toPublicDataset(WITH_FETCHER, META);
+  assertEquals(
+    countries.map(({ code, chambers }) => [code, chambers[0].update_method]),
+    [["xyz", "manual"], ["fra", "automatic"]],
+  );
+});
+
 Deno.test("parties carry their colour, as groups do", () => {
   const country = toPublicDataset(DATASET, META).countries[0];
   assertEquals(country.parties[0].color, "#000000");
@@ -128,4 +145,11 @@ Deno.test("the landing page links the JSON and escapes what it shows", () => {
     page,
     "https://github.com/owner/parliaments-data/blob/main/SOURCES.md",
   );
+});
+
+Deno.test("the landing page shows each chamber's update method as an icon", () => {
+  const page = renderIndex(toPublicDataset(WITH_FETCHER, META));
+  const [, byHand, daily] = page.split('<td class="date">');
+  assertStringIncludes(byHand, "<title>entered by hand</title>");
+  assertStringIncludes(daily, "<title>read daily by a program</title>");
 });
