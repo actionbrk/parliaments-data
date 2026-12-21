@@ -1,0 +1,110 @@
+name: Probe sources (temporary)
+
+# Temporary: asks the sources that refuse the daily fetch, and the candidates
+# to replace them, once from a few of GitHub's machines. It only reads, and is
+# removed before this branch merges.
+
+on:
+  push:
+    branches: [claude/confident-cori-sqkc7t]
+    paths: [".github/workflows/probe.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3, 4, 5]
+    steps:
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Ask each source once
+        run: |
+          cat > "$RUNNER_TEMP/probe.ts" <<'EOF'
+          const HEADERS = ["server", "content-type", "last-modified", "etag", "via"];
+
+          async function ask(name: string, url: string, init: RequestInit = {}) {
+            const started = Date.now();
+            try {
+              const response = await fetch(url, {
+                ...init,
+                signal: AbortSignal.timeout(90_000),
+              });
+              const text = new TextDecoder().decode(await response.arrayBuffer());
+              const headers = HEADERS.filter((h) => response.headers.has(h))
+                .map((h) => `${h}=${response.headers.get(h)}`).join(" | ");
+              console.log(
+                `[${name}] HTTP ${response.status}, ${text.length} characters, ${
+                  Date.now() - started
+                } ms | ${headers}`,
+              );
+              if (response.ok) return text;
+              const said = text.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+                .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+              console.log(`[${name}]   said: ${said.slice(0, 300)}`);
+            } catch (error) {
+              console.log(`[${name}] ${error}`);
+            }
+            return "";
+          }
+
+          function link(html: string, text: RegExp, base: string) {
+            for (const a of html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+              if (text.test(a[2].replace(/<[^>]*>/g, "").trim())) {
+                return new URL(a[1].replaceAll("&amp;", "&"), base).href;
+              }
+            }
+          }
+
+          async function portugal() {
+            const base = "https://www.parlamento.pt/Cidadania/Paginas/DAInformacaoBase.aspx";
+            const page = link(await ask("PT listing", base), /^[IVXL]+ Legislatura$/, base);
+            if (!page) return;
+            console.log(`[PT listing]   page: ${page}`);
+            const file = link(await ask("PT page", page), /^InformacaoBase\w*_json\.txt$/, base);
+            if (!file) return;
+            console.log(`[PT page]   file: ${file}`);
+            await ask("PT file", file);
+          }
+
+          async function finland() {
+            const answer = await ask("FI new API", "https://api.eduskunta.fi/api/v1/search", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                category: "kansanedustaja",
+                maxResults: 300,
+                combinedSearch: false,
+                expression: { property: "edustajantoimenTila", stringValue: "Nykyinen" },
+                fields: { operation: "include", list: ["viimeisinEduskuntaryhma"] },
+              }),
+            });
+            if (answer) console.log(`[FI new API]   members: ${JSON.parse(answer).results.length}`);
+            await ask("FI old API", "https://avoindata.eduskunta.fi/api/v1/seating/");
+          }
+
+          async function belgium() {
+            const page = await ask(
+              "BE Chamber",
+              "https://www.lachambre.be/kvvcr/showpage.cfm?section=/depute&language=fr&cfm=/site/wwwcfm/depute/cvlist54.cfm",
+            );
+            console.log(`[BE Chamber]   deputies: ${page.match(/cvview54\.cfm\?key=/g)?.length}`);
+            await ask("BE Senate", "https://www.senate.be/www/?MIval=/WieIsWie/Samenstelling&LANG=fr");
+          }
+
+          async function italy() {
+            const page = await ask("IT groups page", "https://www.camera.it/leg19/46");
+            console.log(`[IT groups page]   counts: ${page.match(/class="contatore"/g)?.length}`);
+            await ask("IT SPARQL", "https://dati.camera.it/sparql?query=ASK%20%7B%3Fs%20%3Fp%20%3Fo%7D");
+          }
+
+          await Promise.all([portugal(), finland(), belgium(), italy()]);
+          EOF
+          deno run --quiet --allow-net "$RUNNER_TEMP/probe.ts"
