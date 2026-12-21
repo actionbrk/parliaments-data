@@ -31,8 +31,8 @@
           "description": "The documented open-data endpoint or dataset page the seat counts are read from.",
           "allOf": [{ "$ref": "definitions.schema.json#/definitions/url" }]
         },
-        "citation": {
-          "description": "What the source is and how seat counts are derived from it.",
+        "description": {
+          "description": "What the source is, how seat counts are derived from it and, when `license` leaves something to say, what its terms are. For readers of the data: the credit is `name`, never this.",
           "type": "string",
           "minLength": 1
         },
