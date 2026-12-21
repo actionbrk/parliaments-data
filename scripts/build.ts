@@ -51,6 +51,16 @@ export interface PublicChamber {
   groups: PublicGroup[];
 }
 
+/** A source as in data/sources.yaml, its keys' order set by toPublicDataset. */
+export interface PublicSource extends Source {
+  /**
+   * `description` under its first name, a misnomer: the credit a source asks
+   * for is its `name`. Fields are only added within a version, so it stays
+   * until version 3.
+   */
+  citation?: string;
+}
+
 export interface PublicCountry {
   code: string;
   name: string;
@@ -63,7 +73,7 @@ export interface PublicDataset {
   /** The commit of this repository the document was built from. */
   commit: string | null;
   generated_at: string;
-  sources: Source[];
+  sources: PublicSource[];
   countries: PublicCountry[];
 }
 
@@ -84,7 +94,8 @@ export function toPublicDataset(
       id: source.id,
       name: source.name,
       url: source.url,
-      citation: source.citation,
+      description: source.description,
+      citation: source.description,
       license: source.license,
       license_url: source.license_url,
     })),

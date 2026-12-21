@@ -89,7 +89,19 @@ Deno.test("a group carries the source of its link to its parties", () => {
 Deno.test("absent optional fields stay out of the JSON", () => {
   const json = JSON.stringify(toPublicDataset(DATASET, META));
   assert(!json.includes("name_local"));
+  assert(!json.includes("description"));
   assert(!json.includes("citation"));
+});
+
+Deno.test("a source's description is also under citation, its first name in version 2", () => {
+  const [source] = DATASET.sources;
+  const described = {
+    ...DATASET,
+    sources: [{ ...source, description: "What it is." }],
+  };
+  const [published] = toPublicDataset(described, META).sources;
+  assertEquals(published.description, "What it is.");
+  assertEquals(published.citation, "What it is.");
 });
 
 Deno.test("the landing page links the JSON and escapes what it shows", () => {

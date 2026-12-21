@@ -26,7 +26,7 @@ export interface Source {
   id: string;
   name: string;
   url: string;
-  citation?: string;
+  description?: string;
   license: string;
   license_url: string;
 }

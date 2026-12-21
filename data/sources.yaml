@@ -6,7 +6,7 @@ sources:
     # (article 2) struck them from the bodies it excluded.
     name: Alþingi
     url: https://www.althingi.is/altext/xml/
-    citation: >-
+    description: >-
       The Althing's open data, XML files it updates about once a day. Seat
       counts are the members in the chamber's seating plan as it stands
       (saetaskipan), substitutes sitting in place of a member included, each
@@ -25,7 +25,7 @@ sources:
   - id: bundestag-opendata
     name: Deutscher Bundestag - Open Data
     url: https://www.bundestag.de/services/opendata
-    citation: >-
+    description: >-
       "Stammdaten aller Abgeordneten seit 1949" (MdB-Stammdaten), the master
       data of every member of the Bundestag, published as open data in a ZIP
       archive of XML. Seat counts are the members of the latest legislature
@@ -40,7 +40,7 @@ sources:
   - id: camera-opendata
     name: Camera dei deputati - Portale dati aperti
     url: https://dati.camera.it/sparql
-    citation: >-
+    description: >-
       Linked open data of the Italian Chamber of Deputies, read through its
       SPARQL endpoint. Seat counts are the deputies whose mandate (mandatoCamera)
       has no end date, grouped by the parliamentary group they belong to
@@ -51,7 +51,7 @@ sources:
   - id: chambre-be
     name: Chambre des représentants de Belgique / Kamer van Volksvertegenwoordigers
     url: https://www.lachambre.be/site/wwwcfm/flwb/lastpdf.cfm?lang=F&dossierID=3
-    citation: >-
+    description: >-
       The Chamber's list of its political composition (a parliamentary
       document, "DOC 56 0003"), a PDF the Chamber replaces whenever it
       changes: the number of members of each political group, and the
@@ -63,7 +63,7 @@ sources:
   - id: congreso-opendata
     name: Congreso de los Diputados - Datos Abiertos
     url: https://www.congreso.es/es/opendata/diputados
-    citation: >-
+    description: >-
       Open data portal of the Spanish Congress of Deputies. Seat counts are
       aggregated from the "DiputadosActivos" export, grouped by its
       GRUPOPARLAMENTARIO field.
@@ -73,7 +73,7 @@ sources:
   - id: datan
     name: Datan
     url: https://www.data.gouv.fr/datasets/groupes-politiques-actifs-de-lassemblee-nationale-informations-et-statistiques
-    citation: >-
+    description: >-
       Datan's "Groupes politiques actifs de l'Assemblée nationale" dataset,
       published on data.gouv.fr, listing every active political group of the
       French National Assembly with its current membership.
@@ -83,7 +83,7 @@ sources:
   - id: eduskunta-opendata
     name: Eduskunta - Avoin data
     url: https://avoindata.eduskunta.fi/
-    citation: >-
+    description: >-
       Open data of the Parliament of Finland, read through its API: the
       seating of the plenary hall (api/v1/seating), which gives each of the
       200 seats with the member who holds it and the code of their
@@ -96,7 +96,7 @@ sources:
   - id: eerstekamer-website
     name: Eerste Kamer der Staten-Generaal
     url: https://www.eerstekamer.nl/fracties
-    citation: >-
+    description: >-
       The Eerste Kamer's page of its factions, which gives the number of seats
       of each. The Eerste Kamer has no open data service. Its colophon allows
       anyone to copy and republish the site's content, commercially too, if
@@ -111,7 +111,7 @@ sources:
     # acknowledged as the source.
     name: Folketinget
     url: https://oda.ft.dk/
-    citation: >-
+    description: >-
       Folketingets Åbne Data (ODA), the Folketing's open data, read through
       its OData API. Seat counts are the members (role "medlem") of the
       parliamentary groups (Folketingsgruppe) of the current session on the
@@ -129,7 +129,7 @@ sources:
   - id: parlament-at-opendata
     name: Parlament Österreich
     url: https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/parlamentarierinnen/
-    citation: >-
+    description: >-
       Open data of the Austrian Parliament, "Parlamentarier:innen ab 1918"
       dataset. Seat counts are aggregated from the members holding an active
       mandate in each chamber, grouped by the club (Klub) or Fraktion of that
@@ -141,7 +141,7 @@ sources:
     # The Parliamentary Services' terms prescribe this credit verbatim.
     name: Services du Parlement de l'Assemblée fédérale, Berne
     url: https://ws.parlament.ch/odata.svc/
-    citation: >-
+    description: >-
       Official OData API of the Swiss Federal Assembly, published by the
       Parliamentary Services. Seat counts come from the MemberCouncil entity:
       the active members of each council, grouped by parliamentary group.
@@ -152,7 +152,7 @@ sources:
     # The Assembly asks to be credited as the source, by this name.
     name: Assembleia da República
     url: https://www.parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx
-    citation: >-
+    description: >-
       Open data of the Assembly of the Republic, "Informação Base" of the
       current legislature (JSON). Seat counts are the deputies who sit now
       (situation Efetivo, Efetivo Temporário or Efetivo Definitivo, with no
@@ -166,7 +166,7 @@ sources:
     # ("Source: The Swedish Parliament"): its source's name is this.
     name: Sveriges riksdag
     url: https://www.riksdagen.se/sv/dokument-och-lagar/riksdagens-oppna-data/ledamoter/
-    citation: >-
+    description: >-
       The Riksdag's open data on its members, read through its API's list of
       members (personlista), which gives by default those who serve now:
       substitutes serving in place of a member on leave, of a minister or of
@@ -180,7 +180,7 @@ sources:
   - id: senat-api
     name: Sénat - API Open Data
     url: https://www.senat.fr/api-senat/senateurs.json
-    citation: >-
+    description: >-
       Public API of the French Senate listing every sitting senator with their
       political group (groupe.code / groupe.libelle). Seat counts are
       aggregated per group.
@@ -190,7 +190,7 @@ sources:
   - id: senate-be
     name: Sénat de Belgique / Belgische Senaat
     url: https://www.senate.be/www/?MIval=/WieIsWie/Samenstelling&LANG=fr
-    citation: >-
+    description: >-
       The Senate's page on its composition, which gives the number of
       senators of each political group as things stand ("situation actuelle").
       The Senate has no open data service. Its site states no terms of reuse
@@ -201,7 +201,7 @@ sources:
   - id: senato-opendata
     name: Senato della Repubblica - Dati aperti
     url: https://dati.senato.it/sparql
-    citation: >-
+    description: >-
       Linked open data of the Italian Senate, read through its SPARQL
       endpoint. Seat counts are the senators, those for life included, whose
       mandate has no end date, grouped by the parliamentary group they belong
@@ -213,7 +213,7 @@ sources:
     # The terms of use ask for Stortinget to be given as the source.
     name: Stortinget
     url: https://data.stortinget.no/dokumentasjon-og-hjelp/dagens-representanter/
-    citation: >-
+    description: >-
       The Storting's open data service (data.stortinget.no), its list of the
       representatives who sit today (dagensrepresentanter): those elected and
       the substitutes sitting in place of a representative on leave or in
@@ -227,7 +227,7 @@ sources:
   - id: tweedekamer-opendata
     name: Tweede Kamer der Staten-Generaal - Open Data Portaal
     url: https://opendata.tweedekamer.nl/
-    citation: >-
+    description: >-
       Open Data Portaal of the Tweede Kamer, its OData API. Seat counts are
       the holders of a faction seat (FractieZetelPersoon) whose term has no
       end date, grouped by the active faction (Fractie) of the seat.
