@@ -357,6 +357,16 @@ function checkUniqueIds(
   });
 }
 
+/**
+ * Whether two countries list one party, which sits in both parliaments. Its
+ * name alone wouldn't tell it from a namesake: Ireland and the United Kingdom
+ * each have a Labour Party.
+ */
+function isSameParty(a: Party, b: Party): boolean {
+  return a.name === b.name && a.abbreviation === b.abbreviation &&
+    a.color === b.color;
+}
+
 async function listDir(root: string, dir: string): Promise<Deno.DirEntry[]> {
   const entries: Deno.DirEntry[] = [];
   for await (const entry of Deno.readDir(join(root, dir))) entries.push(entry);
@@ -400,11 +410,8 @@ export async function validateRepository(
 
   // An article is about one chamber, and a PolPaL id names one party. A party
   // that sits in several countries' parliaments (Sinn Féin) is listed in each,
-  // under the same id and the same name: this keeps the last one given the id.
-  const polpalIds = new Map<
-    number,
-    { dir: string; id: string; name: string }
-  >();
+  // under the same id: this keeps the last one given it.
+  const polpalIds = new Map<number, { dir: string; party: Party }>();
   const wikipediaArticles = new Map<string, string>();
   const maxDate = latestDate(now);
 
@@ -470,19 +477,17 @@ export async function validateRepository(
         if (id === undefined) return;
         const previous = polpalIds.get(id);
         if (
-          previous && (previous.dir === dir || previous.name !== party.name)
+          previous &&
+          (previous.dir === dir || !isSameParty(previous.party, party))
         ) {
-          const rule = previous.dir === dir
-            ? ""
-            : `, "${previous.name}": a party listed in two countries has the same name in both`;
           problems.push(
             countryFile.problem(
               ["parties", index, "polpal_id"],
-              `polpal_id ${id} is already given to ${previous.dir}: ${previous.id}${rule}`,
+              `polpal_id ${id} is already given to ${previous.dir}: ${previous.party.id}. Only a party that sits in two countries' parliaments is listed twice, once in each, with the same name, abbreviation and colour`,
             ),
           );
         } else {
-          polpalIds.set(id, { dir, id: party.id, name: party.name });
+          polpalIds.set(id, { dir, party });
         }
       });
     }

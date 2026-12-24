@@ -59,8 +59,8 @@ parties:
     color: "#752F8B"
     polpal_id: 4870
 
-  # Sits in the UK's House of Commons too: the same party, with the same name
-  # and PolPaL id, in data/gbr/country.yaml.
+  # Sits in the UK's House of Commons too: data/gbr/country.yaml lists the same
+  # party, described the same way.
   - id: sf
     name: Sinn Féin
     abbreviation: SF

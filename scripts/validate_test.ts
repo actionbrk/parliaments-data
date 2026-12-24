@@ -166,28 +166,36 @@ Deno.test("a PolPaL id is given once in a country", async () => {
   );
 });
 
-Deno.test("a party sitting in two countries' parliaments has one PolPaL id, and one name", async () => {
-  // data/xyy/, listed before data/xyz/, with `country` as its country.yaml.
-  const neighbour = (country: string) =>
-    validate({
-      ...VALID,
-      "data/xyy/country.yaml": country,
-      "data/xyy/unicameral.yaml": VALID["data/xyz/unicameral.yaml"].replace(
-        "/wiki/Assembly",
-        "/wiki/Other_Assembly",
-      ),
-    });
-  assertEquals(await neighbour(COUNTRY), []);
+Deno.test("a PolPaL id is given in two countries to one party alone", async () => {
+  // A second country, read before data/xyz/, whose Party A is the same.
+  const neighbour = {
+    "data/xyy/country.yaml": COUNTRY,
+    "data/xyy/unicameral.yaml": CHAMBER.replace(
+      "/wiki/Assembly",
+      "/wiki/Other_Assembly",
+    ),
+  };
+  assertEquals(await validate({ ...VALID, ...neighbour }), []);
 
-  const [mistaken, ...rest] = await neighbour(
-    COUNTRY.replace("name: Party A", "name: Party C"),
-  );
-  assertEquals(rest, []);
-  assertEquals(mistaken.file, "data/xyz/country.yaml");
-  assertMatch(
-    mistaken.message,
-    /polpal_id 1 is already given to data\/xyy: a, "Party C": .* same name/,
-  );
+  // Another party, be it a namesake that only its colour tells apart.
+  for (
+    const [from, to] of [
+      ["name: Party A", "name: Party B"],
+      ["abbreviation: A", "abbreviation: PA"],
+      ['color: "#000000"', 'color: "#FF0000"'],
+    ]
+  ) {
+    const [problem, ...rest] = await validate({
+      ...edit("data/xyz/country.yaml", from, to),
+      ...neighbour,
+    });
+    assertEquals(rest, []);
+    assertEquals(problem.file, "data/xyz/country.yaml");
+    assertMatch(
+      problem.message,
+      /polpal_id 1 is already given to data\/xyy: a\. Only a party/,
+    );
+  }
 });
 
 Deno.test("a chamber links its article on the English Wikipedia", async () => {

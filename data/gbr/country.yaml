@@ -61,8 +61,8 @@ parties:
     color: "#FF0000"
     polpal_id: 762
 
-  # Sits in Ireland's parliament too: the same party, with the same name and
-  # PolPaL id, in data/irl/country.yaml.
+  # Sits in Ireland's parliament too: data/irl/country.yaml lists the same party,
+  # described the same way.
   - id: sf
     name: Sinn Féin
     abbreviation: SF
