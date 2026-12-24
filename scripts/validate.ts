@@ -396,8 +396,13 @@ export async function validateRepository(
     dataset.sources = sourcesFile.value.sources;
   }
 
-  // A PolPaL id names one party, wherever it is listed; an article, one chamber.
-  const polpalIds = new Map<number, string>();
+  // An article is about one chamber, and a PolPaL id names one party. A party
+  // that sits in several countries' parliaments (Sinn Féin) is listed in each,
+  // under the same id and the same name: this keeps the last one given the id.
+  const polpalIds = new Map<
+    number,
+    { dir: string; id: string; name: string }
+  >();
   const wikipediaArticles = new Map<string, string>();
   const maxDate = latestDate(now);
 
@@ -462,15 +467,20 @@ export async function validateRepository(
         const id = party.polpal_id;
         if (id === undefined) return;
         const previous = polpalIds.get(id);
-        if (previous) {
+        if (
+          previous && (previous.dir === dir || previous.name !== party.name)
+        ) {
+          const rule = previous.dir === dir
+            ? ""
+            : `, "${previous.name}": a party listed in two countries has the same name in both`;
           problems.push(
             countryFile.problem(
               ["parties", index, "polpal_id"],
-              `polpal_id ${id} is already given to ${previous}`,
+              `polpal_id ${id} is already given to ${previous.dir}: ${previous.id}${rule}`,
             ),
           );
         } else {
-          polpalIds.set(id, `${dir}: ${party.id}`);
+          polpalIds.set(id, { dir, id: party.id, name: party.name });
         }
       });
     }

@@ -61,13 +61,13 @@ parties:
     color: "#FF0000"
     polpal_id: 762
 
-  # The same party as Ireland's, which PolPaL lists once (963). An id is given
-  # to one party only here: it is with the entry in data/irl/country.yaml, the
-  # country CHES and The PopuList cover the party in.
+  # Sits in Ireland's parliament too: the same party, with the same name and
+  # PolPaL id, in data/irl/country.yaml.
   - id: sf
     name: Sinn Féin
     abbreviation: SF
     color: "#326760"
+    polpal_id: 963
 
   - id: snp
     name: Scottish National Party

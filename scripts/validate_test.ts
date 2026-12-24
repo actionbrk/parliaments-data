@@ -131,7 +131,7 @@ Deno.test("group ids are unique within a chamber", async () => {
   assertMatch(problem.message, /group id "a" is used twice/);
 });
 
-Deno.test("a PolPaL id belongs to a single party", async () => {
+Deno.test("a PolPaL id is given once in a country", async () => {
   const problems = await validate({
     ...VALID,
     "data/xyz/country.yaml": `${COUNTRY}  - id: b
@@ -145,6 +145,30 @@ Deno.test("a PolPaL id belongs to a single party", async () => {
   assertMatch(
     problems[0].message,
     /polpal_id 1 is already given to data\/xyz: a/,
+  );
+});
+
+Deno.test("a party sitting in two countries' parliaments has one PolPaL id, and one name", async () => {
+  // data/xyy/, listed before data/xyz/, with `country` as its country.yaml.
+  const neighbour = (country: string) =>
+    validate({
+      ...VALID,
+      "data/xyy/country.yaml": country,
+      "data/xyy/unicameral.yaml": VALID["data/xyz/unicameral.yaml"].replace(
+        "/wiki/Assembly",
+        "/wiki/Other_Assembly",
+      ),
+    });
+  assertEquals(await neighbour(COUNTRY), []);
+
+  const [mistaken, ...rest] = await neighbour(
+    COUNTRY.replace("name: Party A", "name: Party C"),
+  );
+  assertEquals(rest, []);
+  assertEquals(mistaken.file, "data/xyz/country.yaml");
+  assertMatch(
+    mistaken.message,
+    /polpal_id 1 is already given to data\/xyy: a, "Party C": .* same name/,
   );
 });
 

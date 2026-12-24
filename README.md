@@ -49,7 +49,7 @@ groups:
 
 A few rules hold everywhere:
 
-- **Seats belong to parliamentary groups, not to parties.** A group lists the parties it is made of: several (the Swiss UDC group gathers four), one, or none (non-attached members). Parties are linked to other datasets through their [PolPaL](https://polpal.org/) (Political Party Links) id alone: PolPaL maps it to the ids of expert surveys, election datasets and the like, year by year, so that a survey of the UMP stays with the UMP and one of Les Républicains, its successor, with Les Républicains.
+- **Seats belong to parliamentary groups, not to parties.** A group lists the parties it is made of: several (the Swiss UDC group gathers four), one, or none (non-attached members). Parties are linked to other datasets through their [PolPaL](https://polpal.org/) (Political Party Links) id alone: PolPaL maps it to the ids of expert surveys, election datasets and the like, year by year, so that a survey of the UMP stays with the UMP and one of Les Républicains, its successor, with Les Républicains. A party that sits in the parliaments of two countries, as Sinn Féin does, is listed in both, under the same PolPaL id.
 - **Every link between a group and its parties names its source**, in `parties_source`: see [Linking a group to its parties](CONTRIBUTING.md#linking-a-group-to-its-parties).
 - **Groups and parties each have a colour.** A group's colour draws its seats; a party's, taken from [Wikidata](https://www.wikidata.org/wiki/Property:P465), shows the party on its own: on a chart of party positions, say, or within a group that gathers several.
 - **Ids never change once published.** A renamed group keeps its id; a new group gets a new one. Downstream users rely on them to follow a group over time.
