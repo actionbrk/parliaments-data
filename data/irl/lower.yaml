@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: Dáil Éireann
+wikipedia: https://en.wikipedia.org/wiki/D%C3%A1il_%C3%89ireann
+seats: 174
+source: oireachtas-opendata
+updated: 2026-12-24
+groups:
+  - id: ff
+    name: Fianna Fáil
+    abbreviation: FF
+    color: "#66BB66"
+    seats: 48
+    parties: [ff]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: sf
+    name: Sinn Féin
+    abbreviation: SF
+    color: "#326760"
+    seats: 39
+    parties: [sf]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: fg
+    name: Fine Gael
+    abbreviation: FG
+    color: "#6699FF"
+    seats: 38
+    parties: [fg]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: sd
+    name: Social Democrats
+    abbreviation: SD
+    color: "#752F8B"
+    seats: 12
+    parties: [sd]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: lab
+    name: Labour Party
+    abbreviation: Lab
+    color: "#CC0000"
+    seats: 11
+    parties: [lab]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: ii
+    name: Independent Ireland
+    abbreviation: II
+    color: "#3BEE56"
+    seats: 4
+    parties: [ii]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: pbp-solidarity
+    name: People Before Profit–Solidarity
+    abbreviation: PBP–Solidarity
+    color: "#FF0090"
+    seats: 3
+    parties: [pbp-solidarity]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: aontu
+    name: Aontú
+    abbreviation: Aontú
+    color: "#44532A"
+    seats: 2
+    parties: [aontu]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: 100-rdr
+    name: 100% Redress
+    abbreviation: 100% RDR
+    color: "#F90606"
+    seats: 1
+    parties: [100-rdr]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  - id: gp
+    name: Green Party
+    abbreviation: GP
+    color: "#22AC6F"
+    seats: 1
+    parties: [gp]
+    parties_source: https://www.oireachtas.ie/en/members/tds/
+
+  # Members of no party, the Ceann Comhairle (speaker) Verona Murphy among
+  # them.
+  - id: ind
+    name: Independent
+    abbreviation: Ind
+    color: "#8D949A"
+    seats: 15
+    parties: []

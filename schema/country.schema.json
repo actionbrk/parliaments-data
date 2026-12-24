@@ -40,7 +40,7 @@
           "allOf": [{ "$ref": "definitions.schema.json#/definitions/color" }]
         },
         "polpal_id": {
-          "description": "The party's id in PolPaL, Political Party Links (https://polpal.org/), when it has one: that of the party as it is now, which PolPaL tells apart from the parties it succeeded (NEOS from the Liberales Forum, Les Républicains from the UMP). It is the only link this repository keeps to other datasets: PolPaL maps it to their own ids (expert surveys, election datasets...).",
+          "description": "The party's id in PolPaL, Political Party Links (https://polpal.org/), when it has one: that of the party as it is now, which PolPaL tells apart from the parties it succeeded (NEOS from the Liberales Forum, Les Républicains from the UMP). A party that sits in the parliaments of several countries (Sinn Féin) has the same id, name, abbreviation and colour in each. It is the only link this repository keeps to other datasets: PolPaL maps it to their own ids (expert surveys, election datasets...).",
           "type": "integer",
           "minimum": 1
         }

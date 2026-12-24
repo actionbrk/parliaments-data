@@ -4,6 +4,7 @@
  * group they joined last.
  */
 import {
+  completeList,
   type Fetcher,
   requestJson,
   type SourceGroup,
@@ -52,16 +53,12 @@ export interface SearchAnswer {
  * A member whose latest membership has ended belongs to no group.
  */
 export function countMembers(answer: SearchAnswer): SourceGroup[] {
-  if (!Array.isArray(answer?.results)) {
-    throw new Error("unexpected answer: no list of members");
-  }
-  const total = answer.searchMetadata?.totalResultCount;
-  if (answer.results.length !== total) {
-    throw new Error(
-      `incomplete answer: ${answer.results.length} members out of ${total}`,
-    );
-  }
-  const memberships = answer.results.map((result) => {
+  const members = completeList(
+    answer?.results,
+    answer?.searchMetadata?.totalResultCount,
+    "members",
+  );
+  const memberships = members.map((result) => {
     const latest = result.kansanedustaja?.viimeisinEduskuntaryhma;
     return latest && !latest.loppupvm ? latest : undefined;
   });

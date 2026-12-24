@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../schema/country.schema.json
+name: Ireland
+parties:
+  # "100% RDR" in the Houses' data. PolPaL doesn't have the party.
+  - id: 100-rdr
+    name: 100% Redress
+    abbreviation: 100% RDR
+    color: "#F90606"
+
+  - id: aontu
+    name: Aontú
+    abbreviation: Aontú
+    color: "#44532A"
+    polpal_id: 8642
+
+  - id: ff
+    name: Fianna Fáil
+    abbreviation: FF
+    color: "#66BB66"
+    polpal_id: 1055
+
+  - id: fg
+    name: Fine Gael
+    abbreviation: FG
+    color: "#6699FF"
+    polpal_id: 1288
+
+  - id: gp
+    name: Green Party
+    abbreviation: GP
+    color: "#22AC6F"
+    polpal_id: 1775
+
+  # PolPaL doesn't have it. The Independent Alliance (8179) and Independents 4
+  # Change (8181) it lists are other parties.
+  - id: ii
+    name: Independent Ireland
+    abbreviation: II
+    color: "#3BEE56"
+
+  - id: lab
+    name: Labour Party
+    abbreviation: Lab
+    color: "#CC0000"
+    polpal_id: 562
+
+  # An alliance of two parties, which the Houses' data count as one. PolPaL
+  # lists it (8241) as well as its parts: People Before Profit (242) and
+  # Solidarity (8242).
+  - id: pbp-solidarity
+    name: People Before Profit–Solidarity
+    abbreviation: PBP–Solidarity
+    color: "#FF0090"
+    polpal_id: 8241
+
+  - id: sd
+    name: Social Democrats
+    abbreviation: SD
+    color: "#752F8B"
+    polpal_id: 4870
+
+  # Sits in the UK's House of Commons too: data/gbr/country.yaml lists the same
+  # party, described the same way.
+  - id: sf
+    name: Sinn Féin
+    abbreviation: SF
+    color: "#326760"
+    polpal_id: 963

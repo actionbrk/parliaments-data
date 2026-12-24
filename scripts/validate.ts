@@ -64,6 +64,8 @@ export interface Chamber {
   name_local?: string;
   wikipedia: string;
   seats: number;
+  /** No fixed number of seats: `seats` is the number of members, none vacant. */
+  seats_vary?: true;
   vacant?: number;
   source: string;
   updated: string;
@@ -355,6 +357,16 @@ function checkUniqueIds(
   });
 }
 
+/**
+ * Whether two countries list one party, which sits in both parliaments. Its
+ * name alone wouldn't tell it from a namesake: Ireland and the United Kingdom
+ * each have a Labour Party.
+ */
+function isSameParty(a: Party, b: Party): boolean {
+  return a.name === b.name && a.abbreviation === b.abbreviation &&
+    a.color === b.color;
+}
+
 async function listDir(root: string, dir: string): Promise<Deno.DirEntry[]> {
   const entries: Deno.DirEntry[] = [];
   for await (const entry of Deno.readDir(join(root, dir))) entries.push(entry);
@@ -396,8 +408,10 @@ export async function validateRepository(
     dataset.sources = sourcesFile.value.sources;
   }
 
-  // A PolPaL id names one party, wherever it is listed; an article, one chamber.
-  const polpalIds = new Map<number, string>();
+  // An article is about one chamber, and a PolPaL id names one party. A party
+  // that sits in several countries' parliaments (Sinn Féin) is listed in each,
+  // under the same id: this keeps the last one given it.
+  const polpalIds = new Map<number, { dir: string; party: Party }>();
   const wikipediaArticles = new Map<string, string>();
   const maxDate = latestDate(now);
 
@@ -462,15 +476,18 @@ export async function validateRepository(
         const id = party.polpal_id;
         if (id === undefined) return;
         const previous = polpalIds.get(id);
-        if (previous) {
+        if (
+          previous &&
+          (previous.dir === dir || !isSameParty(previous.party, party))
+        ) {
           problems.push(
             countryFile.problem(
               ["parties", index, "polpal_id"],
-              `polpal_id ${id} is already given to ${previous}`,
+              `polpal_id ${id} is already given to ${previous.dir}: ${previous.party.id}. Only a party that sits in two countries' parliaments is listed twice, once in each, with the same name, abbreviation and colour`,
             ),
           );
         } else {
-          polpalIds.set(id, `${dir}: ${party.id}`);
+          polpalIds.set(id, { dir, party });
         }
       });
     }
@@ -553,7 +570,14 @@ export async function validateRepository(
         0,
       );
       const vacant = chamber.vacant ?? 0;
-      if (groupSeats + vacant !== chamber.seats) {
+      if (chamber.seats_vary && (vacant > 0 || groupSeats !== chamber.seats)) {
+        problems.push(
+          chamberFile.problem(
+            ["seats"],
+            `the chamber has no fixed number of seats ("seats_vary"): "seats" is the number of its members, ${groupSeats} in groups, and none is vacant`,
+          ),
+        );
+      } else if (groupSeats + vacant !== chamber.seats) {
         const counted = vacant
           ? `${groupSeats} in groups + ${vacant} vacant = ${
             groupSeats + vacant
