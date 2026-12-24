@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: Seanad Éireann
+wikipedia: https://en.wikipedia.org/wiki/Seanad_%C3%89ireann
+seats: 60
+source: oireachtas-opendata
+updated: 2026-12-24
+groups:
+  - id: ff
+    name: Fianna Fáil
+    abbreviation: FF
+    color: "#66BB66"
+    seats: 19
+    parties: [ff]
+    parties_source: https://www.oireachtas.ie/en/members/senators/
+
+  - id: fg
+    name: Fine Gael
+    abbreviation: FG
+    color: "#6699FF"
+    seats: 17
+    parties: [fg]
+    parties_source: https://www.oireachtas.ie/en/members/senators/
+
+  - id: sf
+    name: Sinn Féin
+    abbreviation: SF
+    color: "#326760"
+    seats: 6
+    parties: [sf]
+    parties_source: https://www.oireachtas.ie/en/members/senators/
+
+  - id: lab
+    name: Labour Party
+    abbreviation: Lab
+    color: "#CC0000"
+    seats: 2
+    parties: [lab]
+    parties_source: https://www.oireachtas.ie/en/members/senators/
+
+  - id: aontu
+    name: Aontú
+    abbreviation: Aontú
+    color: "#44532A"
+    seats: 1
+    parties: [aontu]
+    parties_source: https://www.oireachtas.ie/en/members/senators/
+
+  - id: gp
+    name: Green Party
+    abbreviation: GP
+    color: "#22AC6F"
+    seats: 1
+    parties: [gp]
+    parties_source: https://www.oireachtas.ie/en/members/senators/
+
+  - id: sd
+    name: Social Democrats
+    abbreviation: SD
+    color: "#752F8B"
+    seats: 1
+    parties: [sd]
+    parties_source: https://www.oireachtas.ie/en/members/senators/
+
+  - id: ind
+    name: Independent
+    abbreviation: Ind
+    color: "#8D949A"
+    seats: 13
+    parties: []

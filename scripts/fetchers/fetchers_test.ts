@@ -33,9 +33,16 @@ import {
   countMembers as countFolketing,
   dayInCopenhagen,
 } from "./folketinget.ts";
+import {
+  countMembers as countOireachtas,
+  currentHouse,
+  type HouseList,
+  type MemberList,
+} from "./oireachtas.ts";
 import { countMandates } from "./parlament_at.ts";
 import { countMembers } from "./parlament_ch.ts";
 import { countDeputies as countPortuguese } from "./parlamento_pt.ts";
+import { countParties, parliamentUk } from "./parliament_uk.ts";
 import { countMembers as countRiksdag } from "./riksdagen.ts";
 import { countSenators } from "./senat.ts";
 import { countSenators as countItalianSenators } from "./senato.ts";
@@ -919,4 +926,146 @@ Deno.test("althingi.is: one request at a time, an HTTP 429 waited out", async ()
     globalThis.fetch = realFetch;
     Object.assign(PACE, realPace);
   }
+});
+
+Deno.test("members-api.parliament.uk: each party's members, by its number", () => {
+  const entry = (id: number, name: string, total: number) => ({
+    value: { male: 0, female: total, total, party: { id, name } },
+    links: [],
+  });
+  assertEquals(
+    countParties({
+      items: [
+        entry(15, "Labour", 232),
+        entry(49, "Non-affiliated", 45),
+        entry(5, "Conservative Independent", 1),
+        entry(1036, "Reform UK", 0),
+      ],
+    }),
+    [
+      { key: "15", label: "Labour", seats: 232 },
+      { key: "49", label: "Non-affiliated", seats: 45 },
+      { key: "5", label: "Conservative Independent", seats: 1 },
+    ],
+  );
+  // An answer of another shape: not to be read as an empty House.
+  assertThrows(() => countParties({}), Error, "no list of parties");
+  assertThrows(
+    () => countParties({ items: [{ value: { party: { name: "Labour" } } }] }),
+    Error,
+    'party "Labour" has no number, or no total',
+  );
+  assertThrows(() => countParties({ items: [{}] }));
+
+  // The Lords alone have no fixed number of seats.
+  assertEquals(parliamentUk(1).sizeVaries, false);
+  assertEquals(parliamentUk(2).sizeVaries, true);
+});
+
+/** The lists api.oireachtas.ie answers, `total` being what it holds in full. */
+function oireachtasList<T>(results: T[], total = results.length) {
+  return { head: { counts: { resultCount: total } }, results };
+}
+
+Deno.test("api.oireachtas.ie: the current House is the last to have begun", () => {
+  const house = (
+    houseCode: string,
+    houseNo: string,
+    start: string,
+    end: string | null,
+  ) => ({
+    house: {
+      houseCode,
+      houseNo,
+      showAs: `${houseNo} ${houseCode}`,
+      dateRange: { start, end },
+    },
+  });
+  const seanads = [
+    house("seanad", "27", "2025-01-29", null),
+    house("seanad", "26", "2020-03-30", "2025-01-29"),
+    // The Irish Free State's are numbered after the year they began.
+    house("seanad", "1934", "1934-12-06", "1936-05-29"),
+  ];
+  assertEquals(currentHouse(oireachtasList(seanads), "seanad"), "27");
+  // Joint sittings are listed as a House too.
+  const joint = house("dail & seanad", "28", "2026-01-29", null);
+  assertEquals(
+    currentHouse(oireachtasList([joint, ...seanads]), "seanad"),
+    "27",
+  );
+
+  // Dissolved, and the next one not listed yet.
+  assertThrows(
+    () =>
+      currentHouse(
+        oireachtasList([house("dail", "34", "2024-11-29", "2029-11-02")]),
+        "dail",
+      ),
+    Error,
+    "the 34 dail ended on 2029-11-02",
+  );
+  assertThrows(() => currentHouse(oireachtasList(seanads), "dail"));
+  assertThrows(() => currentHouse({} as HouseList, "dail"));
+});
+
+Deno.test("api.oireachtas.ie: the members who sit, by the party they belong to now", () => {
+  const dail = { houseCode: "dail", houseNo: "34" };
+  const party = (partyCode: string, end: string | null = null) => ({
+    party: {
+      partyCode,
+      showAs: partyCode.replace("_", " "),
+      dateRange: { start: "2024-11-29", end },
+    },
+  });
+  const seat = (
+    parties: ReturnType<typeof party>[],
+    { end = null, house = dail }: { end?: string | null; house?: typeof dail } =
+      {},
+  ) => ({
+    membership: { house, dateRange: { start: "2024-11-29", end }, parties },
+  });
+  const member = (...memberships: ReturnType<typeof seat>[]) => ({
+    member: { memberships },
+  });
+
+  const members = [
+    member(seat([party("Fine_Gael")])),
+    member(seat([party("Independent")])),
+    // Left their party: only the one they are in now counts.
+    member(seat([party("Fine_Gael", "2025-02-09"), party("Independent")])),
+    // Left the House.
+    member(seat([party("Fine_Gael")], { end: "2025-11-21" })),
+    // Left it, then won a by-election.
+    member(
+      seat([party("Independent")], { end: "2025-10-25" }),
+      seat([party("Fine_Gael")]),
+    ),
+    // Sits in the other House.
+    member(
+      seat([party("Fine_Gael")], {
+        house: { houseCode: "seanad", houseNo: "27" },
+      }),
+    ),
+  ];
+  assertEquals(countOireachtas(oireachtasList(members), dail), [
+    { key: "Fine_Gael", label: "Fine Gael", seats: 2 },
+    { key: "Independent", label: "Independent", seats: 2 },
+  ]);
+
+  // A member whose last party has ended is no Independent: a person has to look.
+  assertEquals(
+    countOireachtas(
+      oireachtasList([member(seat([party("Fine_Gael", "2025-02-09")]))]),
+      dail,
+    ),
+    [{ key: "", label: "no current party", seats: 1 }],
+  );
+  // Fewer members than there are, or no list at all.
+  assertThrows(
+    () => countOireachtas(oireachtasList(members, 176), dail),
+    Error,
+    "6 members out of 176",
+  );
+  assertThrows(() => countOireachtas({} as MemberList, dail));
 });

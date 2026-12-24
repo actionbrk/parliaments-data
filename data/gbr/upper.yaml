@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: House of Lords
+wikipedia: https://en.wikipedia.org/wiki/House_of_Lords
+# The House has no fixed number of seats: these are its members entitled to
+# sit, as it counts them. It leaves out those on leave of absence, disqualified
+# or suspended, 18 of them in December 2026.
+seats: 791
+source: parliament-uk-api
+updated: 2026-12-24
+# Colours are those the UK Parliament's data give the parties, the Crossbench
+# and the bishops. They give none to the others.
+groups:
+  - id: con
+    name: Conservative Party
+    abbreviation: Con
+    color: "#0063BA"
+    seats: 243
+    parties: [con]
+    parties_source: https://members.parliament.uk/parties/lords
+
+  - id: lab
+    name: Labour Party
+    abbreviation: Lab
+    color: "#D50000"
+    seats: 232
+    parties: [lab]
+    parties_source: https://members.parliament.uk/parties/lords
+
+  # Members of no party, who sit as a group of their own.
+  - id: xb
+    name: Crossbenchers
+    abbreviation: XB
+    color: "#C0C0C0"
+    seats: 154
+    parties: []
+
+  - id: ld
+    name: Liberal Democrats
+    abbreviation: LD
+    color: "#FC7D0B"
+    seats: 77
+    parties: [ld]
+    parties_source: https://members.parliament.uk/parties/lords
+
+  # The Lords Spiritual: archbishops and bishops of the Church of England, 26 at
+  # most, who sit for no party.
+  - id: bishops
+    name: Bishops
+    abbreviation: Bishops
+    color: "#702082"
+    seats: 25
+    parties: []
+
+  - id: dup
+    name: Democratic Unionist Party
+    abbreviation: DUP
+    color: "#D46A4C"
+    seats: 6
+    parties: [dup]
+    parties_source: https://members.parliament.uk/parties/lords
+
+  - id: uup
+    name: Ulster Unionist Party
+    abbreviation: UUP
+    color: "#A1CDF0"
+    seats: 3
+    parties: [uup]
+    parties_source: https://members.parliament.uk/parties/lords
+
+  - id: green
+    name: Green Party of England and Wales
+    abbreviation: Green
+    color: "#78B82A"
+    seats: 2
+    parties: [green]
+    parties_source: https://members.parliament.uk/parties/lords
+
+  - id: pc
+    name: Plaid Cymru
+    abbreviation: PC
+    color: "#348837"
+    seats: 2
+    parties: [pc]
+    parties_source: https://members.parliament.uk/parties/lords
+
+  # Members who sit neither with a party nor with the Crossbenchers. One of
+  # them, Lord Stevens of Ludgate, the House lists apart, as a "Conservative
+  # Independent".
+  - id: non-affiliated
+    name: Non-affiliated
+    abbreviation: Non-affiliated
+    color: "#8D949A"
+    seats: 46
+    parties: []
+
+  # The Lord Speaker, who gives up any party while in office: the House counts
+  # them apart.
+  - id: lord-speaker
+    name: Lord Speaker
+    abbreviation: Lord Speaker
+    color: "#6B7280"
+    seats: 1
+    parties: []

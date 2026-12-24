@@ -4,12 +4,12 @@ This page explains, chamber by chamber, how the seat counts in `data/` are obtai
 
 ## How a reading works
 
-19 of the 20 chambers are read by a program, every day at 06:17 UTC, by the [Fetch](.github/workflows/fetch.yml) workflow. For each chamber, a module in [`scripts/fetchers/`](scripts/fetchers/) sends one or a few HTTP requests to the parliament's open data, and gets back either:
+23 of the 24 chambers are read by a program, every day at 06:17 UTC, by the [Fetch](.github/workflows/fetch.yml) workflow. For each chamber, a module in [`scripts/fetchers/`](scripts/fetchers/) sends one or a few HTTP requests to the parliament's open data, and gets back either:
 
 - **the members who sit now**, each with their parliamentary group: one seat is counted per member, under that group. Most sources are of this kind;
-- or **the number of seats of each group**, given as such: nothing is counted (France's National Assembly, the Dutch Senate).
+- or **the number of seats of each group**, given as such: nothing is counted (France's National Assembly, the Dutch Senate, the UK's two Houses).
 
-Each group is recognised by the code or the name the source gives it, which the fetcher maps to the group's id in the chamber file. Seats nobody was counted for are `vacant`: the chamber's size, written in its file, minus the seats counted. Any change is proposed as a pull request, which a maintainer checks against the source before it is merged and published. A group the source names but the file doesn't list, or a reading that leaves suspiciously many seats vacant, stops the update until a person has looked: see [Updates](README.md#updates).
+Each group is recognised by the code or the name the source gives it, which the fetcher maps to the group's id in the chamber file. Seats nobody was counted for are `vacant`: the chamber's size, written in its file, minus the seats counted. The House of Lords alone has no fixed size: it has as many seats as members, and none is ever vacant. Any change is proposed as a pull request, which a maintainer checks against the source before it is merged and published. A group the source names but the file doesn't list, or a reading that leaves suspiciously many seats vacant (or, for the Lords, changes their number by as much), stops the update until a person has looked: see [Updates](README.md#updates).
 
 The Belgian Senate is the exception: it publishes no open data, and its website turns programs away. A person reads its numbers there and enters them by hand.
 
@@ -17,28 +17,32 @@ Only seat counts are read this way. The rest of the files (which parties a group
 
 ## At a glance
 
-| Chamber                                                | Read from                                        | What it gives                   |
-| ------------------------------------------------------ | ------------------------------------------------ | ------------------------------- |
-| [Austria · National Council](#austria)                 | the Parliament's open data API (JSON)            | its members                     |
-| [Austria · Federal Council](#austria)                  | the same                                         | its members                     |
-| [Belgium · Chamber of Representatives](#belgium)       | a web page (HTML)                                | its members                     |
-| [Belgium · Senate](#belgium)                           | a web page, by hand                              | the seats of each group         |
-| [Denmark · Folketing](#denmark)                        | the Folketing's OData API (JSON)                 | the groups' memberships         |
-| [Finland · Parliament](#finland)                       | the Eduskunta's open data API (JSON)             | its members                     |
-| [France · National Assembly](#france)                  | a dataset on data.gouv.fr (CSV)                  | the seats of each group         |
-| [France · Senate](#france)                             | the Senate's API (JSON)                          | its members                     |
-| [Germany · Bundestag](#germany)                        | the Bundestag's open data (XML in a ZIP archive) | every member since 1949         |
-| [Iceland · Althing](#iceland)                          | the Althing's XML files                          | its members, one file each      |
-| [Italy · Chamber of Deputies](#italy)                  | a SPARQL endpoint                                | its members                     |
-| [Italy · Senate of the Republic](#italy)               | a SPARQL endpoint                                | its members                     |
-| [Netherlands · House of Representatives](#netherlands) | the Tweede Kamer's OData API (JSON)              | the holders of its seats        |
-| [Netherlands · Senate](#netherlands)                   | a web page (HTML)                                | the seats of each group         |
-| [Norway · Storting](#norway)                           | the Storting's open data (JSON)                  | its members                     |
-| [Portugal · Assembly of the Republic](#portugal)       | the Assembly's open data (JSON)                  | every deputy of the legislature |
-| [Spain · Congress of Deputies](#spain)                 | the Congreso's open data (JSON)                  | its members                     |
-| [Sweden · Riksdag](#sweden)                            | the Riksdag's open data API (JSON)               | its members                     |
-| [Switzerland · National Council](#switzerland)         | the Federal Assembly's OData API (JSON)          | its members                     |
-| [Switzerland · Council of States](#switzerland)        | the same                                         | its members                     |
+| Chamber                                                | Read from                                        | What it gives                      |
+| ------------------------------------------------------ | ------------------------------------------------ | ---------------------------------- |
+| [Austria · National Council](#austria)                 | the Parliament's open data API (JSON)            | its members                        |
+| [Austria · Federal Council](#austria)                  | the same                                         | its members                        |
+| [Belgium · Chamber of Representatives](#belgium)       | a web page (HTML)                                | its members                        |
+| [Belgium · Senate](#belgium)                           | a web page, by hand                              | the seats of each group            |
+| [Denmark · Folketing](#denmark)                        | the Folketing's OData API (JSON)                 | the groups' memberships            |
+| [Finland · Parliament](#finland)                       | the Eduskunta's open data API (JSON)             | its members                        |
+| [France · National Assembly](#france)                  | a dataset on data.gouv.fr (CSV)                  | the seats of each group            |
+| [France · Senate](#france)                             | the Senate's API (JSON)                          | its members                        |
+| [Germany · Bundestag](#germany)                        | the Bundestag's open data (XML in a ZIP archive) | every member since 1949            |
+| [Iceland · Althing](#iceland)                          | the Althing's XML files                          | its members, one file each         |
+| [Ireland · Dáil Éireann](#ireland)                     | the Oireachtas' open data API (JSON)             | every member of the current Dáil   |
+| [Ireland · Seanad Éireann](#ireland)                   | the same                                         | every member of the current Seanad |
+| [Italy · Chamber of Deputies](#italy)                  | a SPARQL endpoint                                | its members                        |
+| [Italy · Senate of the Republic](#italy)               | a SPARQL endpoint                                | its members                        |
+| [Netherlands · House of Representatives](#netherlands) | the Tweede Kamer's OData API (JSON)              | the holders of its seats           |
+| [Netherlands · Senate](#netherlands)                   | a web page (HTML)                                | the seats of each group            |
+| [Norway · Storting](#norway)                           | the Storting's open data (JSON)                  | its members                        |
+| [Portugal · Assembly of the Republic](#portugal)       | the Assembly's open data (JSON)                  | every deputy of the legislature    |
+| [Spain · Congress of Deputies](#spain)                 | the Congreso's open data (JSON)                  | its members                        |
+| [Sweden · Riksdag](#sweden)                            | the Riksdag's open data API (JSON)               | its members                        |
+| [Switzerland · National Council](#switzerland)         | the Federal Assembly's OData API (JSON)          | its members                        |
+| [Switzerland · Council of States](#switzerland)        | the same                                         | its members                        |
+| [United Kingdom · House of Commons](#united-kingdom)   | the UK Parliament's Members API (JSON)           | the seats of each party            |
+| [United Kingdom · House of Lords](#united-kingdom)     | the same                                         | the seats of each party            |
 
 ## Austria
 
@@ -114,6 +118,17 @@ The Althing publishes XML files, updated about once a day, under [`https://www.a
 2. For each of them, their record (`thingmenn/thingmadur/?nr=<id>`), which gives the parliamentary group (þingflokkur) of their current seat, by its short code (`S`, `Sf`, `U`…).
 
 That is one request per member, about 64 in all. They go one at a time, a second apart, since the Althing's server refuses bursts of requests (HTTP 429). One seat is counted per member, under their group's code; `U` stands for the members of no group (utan þingflokka). These codes are not the list letters the chamber file's ids follow: the Althing's `S` is the Independence Party (D), its `Sf` the Social Democratic Alliance (S).
+
+## Ireland
+
+**Dáil Éireann** ([`data/irl/lower.yaml`](data/irl/lower.yaml)) and **Seanad Éireann** ([`data/irl/upper.yaml`](data/irl/upper.yaml)), read by [`oireachtas.ts`](scripts/fetchers/oireachtas.ts).
+
+The open data API of the Houses of the Oireachtas, at [`https://api.oireachtas.ie/`](https://api.oireachtas.ie/). Two requests per chamber:
+
+1. `houses`, for every [Dáil](https://api.oireachtas.ie/v1/houses?chamber=dail&limit=1000) or [Seanad](https://api.oireachtas.ie/v1/houses?chamber=seanad&limit=1000) there has been, with its first and last days. The current one is the last to have begun (the 34th Dáil, the 27th Seanad), so nothing needs changing after an election. Once it is dissolved, the reading fails and says so, until the next one is listed.
+2. `members`, for everyone who has sat in that [Dáil](https://api.oireachtas.ie/v1/members?chamber=dail&house_no=34&limit=1000) or [Seanad](https://api.oireachtas.ie/v1/members?chamber=seanad&house_no=27&limit=1000), those who have left included, each with the parties they have belonged to meanwhile, and from when to when.
+
+One seat is counted per member whose membership of the House has no end date, under the party they belong to without an end date either, by its code (`Fianna_Fáil`, `Sinn_Féin`…; `Independent` for the members of no party). In the Dáil, members too few to form a group of their own also join technical groups, to share speaking time: the API doesn't give those, and their members are counted under their party.
 
 ## Italy
 
@@ -217,3 +232,13 @@ One request to the Riksdag's open data API: [`https://data.riksdagen.se/personli
 **National Council** ([`data/che/lower.yaml`](data/che/lower.yaml)) and **Council of States** ([`data/che/upper.yaml`](data/che/upper.yaml)), read by [`parlament_ch.ts`](scripts/fetchers/parlament_ch.ts).
 
 One request to the Federal Assembly's OData API, `MemberCouncil`, for the active members of one council: [the National Council's](https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'FR'%20and%20Council%20eq%201&$format=json&$select=ID,ParlGroupAbbreviation,ParlGroupName) (council 1), [the Council of States'](https://ws.parlament.ch/odata.svc/MemberCouncil?$filter=Active%20eq%20true%20and%20Language%20eq%20'FR'%20and%20Council%20eq%202&$format=json&$select=ID,ParlGroupAbbreviation,ParlGroupName) (council 2). One seat is counted per member, under their parliamentary group's code (`ParlGroupAbbreviation`: `V`, `S`, `RL`, `M-E` for the Centre group…; `FRAKTIONSLOS` for members of no group). A group spans both councils; each chamber file counts its members in that council alone.
+
+## United Kingdom
+
+**House of Commons** ([`data/gbr/lower.yaml`](data/gbr/lower.yaml)) and **House of Lords** ([`data/gbr/upper.yaml`](data/gbr/upper.yaml)), read by [`parliament_uk.ts`](scripts/fetchers/parliament_uk.ts).
+
+One request to the UK Parliament's [Members API](https://members-api.parliament.uk/), for its "State of the Parties" on the day of the reading: `https://members-api.parliament.uk/api/Parties/StateOfTheParties/1/<YYYY-MM-DD>` for the Commons ([24 December 2026](https://members-api.parliament.uk/api/Parties/StateOfTheParties/1/2026-12-24)), `2` in the place of `1` for the Lords ([the same day](https://members-api.parliament.uk/api/Parties/StateOfTheParties/2/2026-12-24)). It answers the number of members of each party (`total`), as given. Parties are recognised by their number (`party.id`: 15 for Labour, 4 for the Conservatives…). What is no party has one too: the independents (8) and the Speaker (47) in the Commons; the Crossbenchers (6), the bishops (3), the non-affiliated members (49) and the Lord Speaker (283) in the Lords.
+
+- Labour's number includes the MPs who sit as Labour (Co-op), and Sinn Féin's its MPs, who don't take their seats.
+- The Lords' numbers leave out the members who are on leave of absence, disqualified or suspended. The House has no fixed number of seats: its size here is the total of those numbers.
+- The Lords who sit on their own as independents of some party (`Conservative Independent`) are counted with the non-affiliated members, to whom the House's own total doesn't add them.
