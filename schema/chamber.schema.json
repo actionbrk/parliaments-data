@@ -21,9 +21,13 @@
       "allOf": [{ "$ref": "definitions.schema.json#/definitions/wikipedia" }]
     },
     "seats": {
-      "description": "Total number of seats in the chamber, vacant ones included. For a chamber with no fixed number of them (the House of Lords), the number of its members.",
+      "description": "Total number of seats in the chamber, vacant ones included.",
       "type": "integer",
       "minimum": 1
+    },
+    "seats_vary": {
+      "description": "Only for a chamber with no fixed number of seats (the House of Lords): `seats` is then the number of its members, and none is vacant.",
+      "const": true
     },
     "vacant": {
       "description": "Seats currently vacant. The groups' seats plus this must equal `seats`.",

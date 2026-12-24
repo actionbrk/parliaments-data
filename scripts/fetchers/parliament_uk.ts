@@ -88,9 +88,6 @@ export function parliamentUk(house: House): Fetcher {
   return {
     source: "parliament-uk-api",
     groups: GROUPS[house],
-    // The Lords have no fixed number of seats: their members are as many as
-    // have been appointed.
-    sizeVaries: house === 2,
     async read() {
       const today = new Date().toISOString().slice(0, 10);
       return countParties(

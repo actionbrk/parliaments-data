@@ -3,7 +3,6 @@ import {
   assertEquals,
   assertMatch,
   assertNotMatch,
-  assertRejects,
   assertThrows,
 } from "@std/assert";
 import { join } from "@std/path";
@@ -44,6 +43,12 @@ groups:
     seats: 40
     parties: []
 `;
+
+/** CHAMBER, with no fixed number of seats. */
+const VARYING = CHAMBER.replace(
+  "seats: 100\n",
+  "seats: 100\nseats_vary: true\n",
+);
 
 function seats(entries: Record<string, number>): Map<string, number> {
   return new Map(Object.entries(entries));
@@ -149,61 +154,47 @@ Deno.test("vacancies the file records by hand are no broken reading", () => {
 });
 
 Deno.test("a chamber with no fixed size has as many seats as members", () => {
-  const varies = { sizeVaries: true };
-  const larger = updateChamber(
-    CHAMBER,
-    seats({ a: 63, ni: 40 }),
-    TODAY,
-    varies,
-  );
+  const larger = updateChamber(VARYING, seats({ a: 63, ni: 40 }), TODAY);
   assertEquals(
     larger.text,
-    CHAMBER.replace("updated: 2026-10-01", `updated: ${TODAY}`)
+    VARYING.replace("updated: 2026-10-01", `updated: ${TODAY}`)
       .replace("seats: 100", "seats: 103")
       .replace("seats: 60", "seats: 63"),
   );
   assertEquals(larger.size, { before: 100, after: 103 });
 
   // Members who leave make it smaller, rather than leave seats vacant.
-  const smaller = updateChamber(
-    CHAMBER,
-    seats({ a: 58, ni: 40 }),
-    TODAY,
-    varies,
-  );
-  assertMatch(smaller.text, /^seats: 98\nsource: official$/m);
+  const smaller = updateChamber(VARYING, seats({ a: 58, ni: 40 }), TODAY);
+  assertMatch(smaller.text, /^seats: 98\nseats_vary: true\nsource: official$/m);
   assertEquals(smaller.vacant, { before: 0, after: 0 });
 
   // One who changes groups leaves its size alone.
-  const moved = updateChamber(CHAMBER, seats({ a: 59, ni: 41 }), TODAY, varies);
+  const moved = updateChamber(VARYING, seats({ a: 59, ni: 41 }), TODAY);
   assertEquals(moved.size, { before: 100, after: 100 });
   assertEquals(moved.changed, true);
 
-  const same = updateChamber(CHAMBER, seats({ a: 60, ni: 40 }), TODAY, varies);
-  assertEquals(same.text, CHAMBER);
+  const same = updateChamber(VARYING, seats({ a: 60, ni: 40 }), TODAY);
+  assertEquals(same.text, VARYING);
   assertEquals(same.changed, false);
 });
 
 Deno.test("a chamber's size changing by more than a tenth is taken for a broken reading", () => {
-  const varies = { sizeVaries: true };
   const atLimit = 100 * MAX_VACANT_SHARE;
-  updateChamber(CHAMBER, seats({ a: 60 - atLimit, ni: 40 }), TODAY, varies);
-  updateChamber(CHAMBER, seats({ a: 60 + atLimit, ni: 40 }), TODAY, varies);
+  updateChamber(VARYING, seats({ a: 60 - atLimit, ni: 40 }), TODAY);
+  updateChamber(VARYING, seats({ a: 60 + atLimit, ni: 40 }), TODAY);
 
   assertThrows(
-    () =>
-      updateChamber(CHAMBER, seats({ a: 59 - atLimit, ni: 40 }), TODAY, varies),
+    () => updateChamber(VARYING, seats({ a: 59 - atLimit, ni: 40 }), TODAY),
     Error,
     "89 members where the file records 100",
   );
   assertThrows(
-    () =>
-      updateChamber(CHAMBER, seats({ a: 61 + atLimit, ni: 40 }), TODAY, varies),
+    () => updateChamber(VARYING, seats({ a: 61 + atLimit, ni: 40 }), TODAY),
     Error,
     "111 members where the file records 100",
   );
   assertThrows(
-    () => updateChamber(CHAMBER, seats({}), TODAY, varies),
+    () => updateChamber(VARYING, seats({}), TODAY),
     Error,
     "no member at all",
   );
@@ -260,9 +251,7 @@ Deno.test("the pull request lists what changed", () => {
 });
 
 Deno.test("the pull request gives the new size of a chamber with no fixed one", () => {
-  const update = updateChamber(CHAMBER, seats({ a: 58, ni: 40 }), TODAY, {
-    sizeVaries: true,
-  });
+  const update = updateChamber(VARYING, seats({ a: 58, ni: 40 }), TODAY);
   const { body } = describe(update, CONTEXT);
   assertMatch(
     body,
@@ -303,14 +292,10 @@ async function repository(chamber: string): Promise<string> {
   return root;
 }
 
-function reading(
-  entries: Record<string, number>,
-  { sizeVaries }: Pick<Fetcher, "sizeVaries"> = {},
-): Fetcher {
+function reading(entries: Record<string, number>): Fetcher {
   return {
     source: "official",
     groups: { A: "a", NI: "ni" },
-    sizeVaries,
     read: () =>
       Promise.resolve(
         Object.entries(entries).map(([key, seats]) => ({
@@ -353,24 +338,6 @@ Deno.test("a file whose counts didn't change is not rewritten", async () => {
   }
 });
 
-Deno.test("a chamber's fetcher says whether its size varies", async () => {
-  const root = await repository(CHAMBER);
-  const fetch = (fetcher: Fetcher) =>
-    fetchChamber(root, "xyz/unicameral", fetcher, TODAY);
-  const more = { A: 61, NI: 40 };
-  try {
-    await assertRejects(() => fetch(reading(more)), Error, "101 members");
-    const changed = await fetch(reading(more, { sizeVaries: true }));
-    assertMatch(changed?.body ?? "", /^\| Total \| 100 \| 101 \|$/m);
-    assertMatch(
-      await Deno.readTextFile(join(root, "data/xyz/unicameral.yaml")),
-      /^seats: 101$/m,
-    );
-  } finally {
-    await Deno.remove(root, { recursive: true });
-  }
-});
-
 // The fetchers against the files they write.
 
 for (const [chamber, fetcher] of Object.entries(FETCHERS)) {
@@ -392,6 +359,6 @@ for (const [chamber, fetcher] of Object.entries(FETCHERS)) {
     // Rewriting the file with its own counts changes nothing: the YAML
     // round-trips, comments and layout included.
     const own = new Map(current.groups.map((group) => [group.id, group.seats]));
-    assertEquals(updateChamber(text, own, TODAY, fetcher).text, text);
+    assertEquals(updateChamber(text, own, TODAY).text, text);
   });
 }

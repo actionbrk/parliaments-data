@@ -80,6 +80,24 @@ Deno.test("groups must add up to the seat count, vacant seats included", async (
   assertEquals(await validate(withVacancy), []);
 });
 
+Deno.test("a chamber with no fixed number of seats has one per member", async () => {
+  const varying = (seats: number, vacant = "") =>
+    validate(edit(
+      "data/xyz/unicameral.yaml",
+      "seats: 10\n",
+      `seats: ${seats}\nseats_vary: true\n${vacant}`,
+    ));
+  assertEquals(await varying(10), []);
+
+  // A seat more than its members is a mistake, not a vacant one.
+  for (const vacant of ["", "vacant: 1\n"]) {
+    const [problem, ...rest] = await varying(11, vacant);
+    assertEquals(rest, []);
+    assertEquals(problem.line, 3);
+    assertMatch(problem.message, /no fixed number of seats .* 10 in groups/);
+  }
+});
+
 Deno.test("a group can only list parties of its country", async () => {
   const [problem, ...rest] = await validate(
     edit("data/xyz/unicameral.yaml", "parties: [a]", "parties: [a, b]"),

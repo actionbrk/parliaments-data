@@ -64,6 +64,8 @@ export interface Chamber {
   name_local?: string;
   wikipedia: string;
   seats: number;
+  /** No fixed number of seats: `seats` is the number of members, none vacant. */
+  seats_vary?: true;
   vacant?: number;
   source: string;
   updated: string;
@@ -563,7 +565,14 @@ export async function validateRepository(
         0,
       );
       const vacant = chamber.vacant ?? 0;
-      if (groupSeats + vacant !== chamber.seats) {
+      if (chamber.seats_vary && (vacant > 0 || groupSeats !== chamber.seats)) {
+        problems.push(
+          chamberFile.problem(
+            ["seats"],
+            `the chamber has no fixed number of seats ("seats_vary"): "seats" is the number of its members, ${groupSeats} in groups, and none is vacant`,
+          ),
+        );
+      } else if (groupSeats + vacant !== chamber.seats) {
         const counted = vacant
           ? `${groupSeats} in groups + ${vacant} vacant = ${
             groupSeats + vacant

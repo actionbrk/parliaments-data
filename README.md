@@ -53,7 +53,7 @@ A few rules hold everywhere:
 - **Every link between a group and its parties names its source**, in `parties_source`: see [Linking a group to its parties](CONTRIBUTING.md#linking-a-group-to-its-parties).
 - **Groups and parties each have a colour.** A group's colour draws its seats; a party's, taken from [Wikidata](https://www.wikidata.org/wiki/Property:P465), shows the party on its own: on a chart of party positions, say, or within a group that gathers several.
 - **Ids never change once published.** A renamed group keeps its id; a new group gets a new one. Downstream users rely on them to follow a group over time.
-- **A chamber adds up.** Its groups' seats plus `vacant` equal `seats`. A chamber with no fixed number of seats, the House of Lords, has as many as it has members.
+- **A chamber adds up.** Its groups' seats plus `vacant` equal `seats`. A chamber with no fixed number of seats (`seats_vary`), like the House of Lords, has as many as it has members.
 - **Every chamber names its source**, and every source records its licence or terms of use.
 - **Every chamber links its article on the English Wikipedia**, in `wikipedia`, where to read about it: one article per chamber.
 

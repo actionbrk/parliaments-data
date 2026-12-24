@@ -42,7 +42,7 @@ import {
 import { countMandates } from "./parlament_at.ts";
 import { countMembers } from "./parlament_ch.ts";
 import { countDeputies as countPortuguese } from "./parlamento_pt.ts";
-import { countParties, parliamentUk } from "./parliament_uk.ts";
+import { countParties } from "./parliament_uk.ts";
 import { countMembers as countRiksdag } from "./riksdagen.ts";
 import { countSenators } from "./senat.ts";
 import { countSenators as countItalianSenators } from "./senato.ts";
@@ -956,10 +956,6 @@ Deno.test("members-api.parliament.uk: each party's members, by its number", () =
     'party "Labour" has no number, or no total',
   );
   assertThrows(() => countParties({ items: [{}] }));
-
-  // The Lords alone have no fixed number of seats.
-  assertEquals(parliamentUk(1).sizeVaries, false);
-  assertEquals(parliamentUk(2).sizeVaries, true);
 });
 
 /** The lists api.oireachtas.ie answers, `total` being what it holds in full. */

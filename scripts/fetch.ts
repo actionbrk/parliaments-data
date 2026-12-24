@@ -112,14 +112,13 @@ export function assignSeats(
  * Rewrites a chamber file's seat counts to `seats` (seats per group id),
  * dated `today` (YYYY-MM-DD) if anything changed. A group missing from
  * `seats` has no member left and is removed. The chamber's size stays as it is,
- * the seats nobody holds being vacant, unless its fetcher says that it varies
- * (`sizeVaries`): it is then the number of members.
+ * the seats nobody holds being vacant, unless the file says that it varies
+ * (`seats_vary`): it is then the number of members.
  */
 export function updateChamber(
   text: string,
   seats: ReadonlyMap<string, number>,
   today: string,
-  { sizeVaries = false }: Pick<Fetcher, "sizeVaries"> = {},
 ): ChamberUpdate {
   const doc = parseDocument(text);
   if (doc.errors.length > 0) {
@@ -143,19 +142,17 @@ export function updateChamber(
       "the source reports no member at all: its format may have changed",
     );
   }
-  if (sizeVaries) {
-    const change = Math.abs(filled - chamber.seats);
-    if (change > chamber.seats * MAX_VACANT_SHARE) {
-      throw new Error(
-        `the source reports ${filled} members where the file records ${chamber.seats}. The chamber has no fixed size, but so large a change points at an incomplete source: check the source, and if the reading is right, write its counts into the file by hand, "seats" included`,
-      );
-    }
-  } else if (filled > chamber.seats) {
+  const size = chamber.seats_vary ? filled : chamber.seats;
+  if (Math.abs(size - chamber.seats) > chamber.seats * MAX_VACANT_SHARE) {
+    throw new Error(
+      `the source reports ${filled} members where the file records ${chamber.seats}. The chamber has no fixed size, but so large a change points at an incomplete source: check the source, and if the reading is right, write its counts into the file by hand, "seats" included`,
+    );
+  }
+  if (filled > size) {
     throw new Error(
       `the source reports ${filled} members for ${chamber.seats} seats. If the chamber grew, correct its "seats"`,
     );
   }
-  const size = sizeVaries ? filled : chamber.seats;
   const vacant = size - filled;
   const before = chamber.vacant ?? 0;
   if (vacant > before && vacant > chamber.seats * MAX_VACANT_SHARE) {
@@ -317,7 +314,7 @@ export async function fetchChamber(
   }
 
   const seats = assignSeats(await fetcher.read(), fetcher.groups);
-  const update = updateChamber(text, seats, today, fetcher);
+  const update = updateChamber(text, seats, today);
   if (!update.changed) return undefined;
 
   const [country, sources] = await Promise.all([

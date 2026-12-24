@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=../../schema/chamber.schema.json
 name: House of Lords
 wikipedia: https://en.wikipedia.org/wiki/House_of_Lords
-# The House has no fixed number of seats: these are its members entitled to
-# sit, as it counts them. It leaves out those on leave of absence, disqualified
-# or suspended, 18 of them in December 2026.
+# The members entitled to sit, as the House counts them. It leaves out those on
+# leave of absence, disqualified or suspended, 18 of them in December 2026.
 seats: 791
+seats_vary: true
 source: parliament-uk-api
 updated: 2026-12-24
 # Colours are those the UK Parliament's data give the parties, the Crossbench
