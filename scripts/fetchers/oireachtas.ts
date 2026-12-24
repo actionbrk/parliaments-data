@@ -8,6 +8,7 @@
  * speaking time.
  */
 import {
+  completeList,
   type Fetcher,
   requestJson,
   type SourceGroup,
@@ -76,36 +77,34 @@ export type MemberList = List<{
 
 /** What `list` holds, failing on an answer that leaves some of it out. */
 function allOf<T>(list: List<T>, what: string): T[] {
-  if (!Array.isArray(list?.results)) {
-    throw new Error(`unexpected answer: no list of ${what}`);
-  }
-  const total = list.head?.counts?.resultCount;
-  if (list.results.length !== total) {
-    throw new Error(
-      `incomplete answer: ${list.results.length} ${what} out of ${total}`,
-    );
-  }
-  return list.results;
+  return completeList(list?.results, list?.head?.counts?.resultCount, what);
+}
+
+/** The one of `items` that began last, if there is any. */
+function latest<T extends { dateRange: DateRange }>(items: T[]): T | undefined {
+  return items
+    .toSorted((a, b) => a.dateRange.start < b.dateRange.start ? -1 : 1)
+    .at(-1);
 }
 
 /**
- * The number of the current House ("34"): the last to have begun, since the
- * numbers don't tell. Fails between its dissolution and the first day of the
- * next, when it has no member.
+ * The current House: the last to have begun, since the numbers don't tell.
+ * Fails between its dissolution and the first day of the next, when it has no
+ * member.
  */
-export function currentHouse(list: HouseList, chamber: IrishChamber): string {
-  const latest = allOf(list, "Houses")
-    .map(({ house }) => house)
-    .filter((house) => house.houseCode === chamber)
-    .sort((a, b) => a.dateRange.start < b.dateRange.start ? -1 : 1)
-    .at(-1);
-  if (!latest) throw new Error(`unexpected answer: no House is a ${chamber}`);
-  if (latest.dateRange.end !== null) {
+export function currentHouse(list: HouseList, chamber: IrishChamber): House {
+  const house = latest(
+    allOf(list, "Houses")
+      .map(({ house }) => house)
+      .filter(({ houseCode }) => houseCode === chamber),
+  );
+  if (!house) throw new Error(`unexpected answer: no House is a ${chamber}`);
+  if (house.dateRange.end !== null) {
     throw new Error(
-      `the ${latest.showAs} ended on ${latest.dateRange.end}, and the source doesn't list the next one yet`,
+      `the ${house.showAs} ended on ${house.dateRange.end}, and the source doesn't list the next one yet`,
     );
   }
-  return latest.houseNo;
+  return house;
 }
 
 /**
@@ -124,13 +123,11 @@ export function countMembers(list: MemberList, house: House): SourceGroup[] {
         membership.dateRange.end === null
       );
     if (!seat) return [];
-    // The one joined last, should two of them have no end date.
     const current = seat.parties
       .map(({ party }) => party)
-      .filter((party) => party.dateRange.end === null)
-      .sort((a, b) => a.dateRange.start < b.dateRange.start ? -1 : 1)
-      .at(-1);
-    return [current];
+      .filter((party) => party.dateRange.end === null);
+    // The one joined last, should two of them have no end date.
+    return [latest(current)];
   });
   return tally(
     parties,
@@ -157,14 +154,14 @@ export function oireachtas(chamber: IrishChamber): Fetcher {
       "Independent": "ind",
     },
     async read() {
-      const houseNo = currentHouse(
+      const house = currentHouse(
         await requestJson(requestUrl("houses", { chamber })) as HouseList,
         chamber,
       );
       const members = await requestJson(
-        requestUrl("members", { chamber, house_no: houseNo }),
+        requestUrl("members", { chamber, house_no: house.houseNo }),
       ) as MemberList;
-      return countMembers(members, { houseCode: chamber, houseNo });
+      return countMembers(members, house);
     },
   };
 }

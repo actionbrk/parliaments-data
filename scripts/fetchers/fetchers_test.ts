@@ -33,12 +33,7 @@ import {
   countMembers as countFolketing,
   dayInCopenhagen,
 } from "./folketinget.ts";
-import {
-  countMembers as countOireachtas,
-  currentHouse,
-  type HouseList,
-  type MemberList,
-} from "./oireachtas.ts";
+import { countMembers as countOireachtas, currentHouse } from "./oireachtas.ts";
 import { countMandates } from "./parlament_at.ts";
 import { countMembers } from "./parlament_ch.ts";
 import { countDeputies as countPortuguese } from "./parlamento_pt.ts";
@@ -983,11 +978,11 @@ Deno.test("api.oireachtas.ie: the current House is the last to have begun", () =
     // The Irish Free State's are numbered after the year they began.
     house("seanad", "1934", "1934-12-06", "1936-05-29"),
   ];
-  assertEquals(currentHouse(oireachtasList(seanads), "seanad"), "27");
+  assertEquals(currentHouse(oireachtasList(seanads), "seanad").houseNo, "27");
   // Joint sittings are listed as a House too.
   const joint = house("dail & seanad", "28", "2026-01-29", null);
   assertEquals(
-    currentHouse(oireachtasList([joint, ...seanads]), "seanad"),
+    currentHouse(oireachtasList([joint, ...seanads]), "seanad").houseNo,
     "27",
   );
 
@@ -1002,7 +997,7 @@ Deno.test("api.oireachtas.ie: the current House is the last to have begun", () =
     "the 34 dail ended on 2029-11-02",
   );
   assertThrows(() => currentHouse(oireachtasList(seanads), "dail"));
-  assertThrows(() => currentHouse({} as HouseList, "dail"));
+  assertThrows(() => currentHouse({}, "dail"));
 });
 
 Deno.test("api.oireachtas.ie: the members who sit, by the party they belong to now", () => {
@@ -1063,5 +1058,5 @@ Deno.test("api.oireachtas.ie: the members who sit, by the party they belong to n
     Error,
     "6 members out of 176",
   );
-  assertThrows(() => countOireachtas({} as MemberList, dail));
+  assertThrows(() => countOireachtas({}, dail));
 });
