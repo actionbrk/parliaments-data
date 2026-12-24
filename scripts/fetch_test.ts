@@ -1,4 +1,11 @@
-import { assert, assertEquals, assertMatch, assertThrows } from "@std/assert";
+import {
+  assert,
+  assertEquals,
+  assertMatch,
+  assertNotMatch,
+  assertRejects,
+  assertThrows,
+} from "@std/assert";
 import { join } from "@std/path";
 import { parse } from "yaml";
 
@@ -141,6 +148,67 @@ Deno.test("vacancies the file records by hand are no broken reading", () => {
   );
 });
 
+Deno.test("a chamber with no fixed size has as many seats as members", () => {
+  const varies = { sizeVaries: true };
+  const larger = updateChamber(
+    CHAMBER,
+    seats({ a: 63, ni: 40 }),
+    TODAY,
+    varies,
+  );
+  assertEquals(
+    larger.text,
+    CHAMBER.replace("updated: 2026-10-01", `updated: ${TODAY}`)
+      .replace("seats: 100", "seats: 103")
+      .replace("seats: 60", "seats: 63"),
+  );
+  assertEquals(larger.size, { before: 100, after: 103 });
+
+  // Members who leave make it smaller, rather than leave seats vacant.
+  const smaller = updateChamber(
+    CHAMBER,
+    seats({ a: 58, ni: 40 }),
+    TODAY,
+    varies,
+  );
+  assertMatch(smaller.text, /^seats: 98\nsource: official$/m);
+  assertEquals(smaller.vacant, { before: 0, after: 0 });
+
+  // One who changes groups leaves its size alone.
+  const moved = updateChamber(CHAMBER, seats({ a: 59, ni: 41 }), TODAY, varies);
+  assertEquals(moved.size, { before: 100, after: 100 });
+  assertEquals(moved.changed, true);
+
+  const same = updateChamber(CHAMBER, seats({ a: 60, ni: 40 }), TODAY, varies);
+  assertEquals(same.text, CHAMBER);
+  assertEquals(same.changed, false);
+});
+
+Deno.test("a chamber's size changing by more than a tenth is taken for a broken reading", () => {
+  const varies = { sizeVaries: true };
+  const atLimit = 100 * MAX_VACANT_SHARE;
+  updateChamber(CHAMBER, seats({ a: 60 - atLimit, ni: 40 }), TODAY, varies);
+  updateChamber(CHAMBER, seats({ a: 60 + atLimit, ni: 40 }), TODAY, varies);
+
+  assertThrows(
+    () =>
+      updateChamber(CHAMBER, seats({ a: 59 - atLimit, ni: 40 }), TODAY, varies),
+    Error,
+    "89 members where the file records 100",
+  );
+  assertThrows(
+    () =>
+      updateChamber(CHAMBER, seats({ a: 61 + atLimit, ni: 40 }), TODAY, varies),
+    Error,
+    "111 members where the file records 100",
+  );
+  assertThrows(
+    () => updateChamber(CHAMBER, seats({}), TODAY, varies),
+    Error,
+    "no member at all",
+  );
+});
+
 Deno.test("keys add up into their groups, and an unknown key is refused", () => {
   const groups = { X: "a", Y: "a", N: "ni" };
   assertEquals(
@@ -162,20 +230,23 @@ Deno.test("keys add up into their groups, and an unknown key is refused", () => 
   );
 });
 
+/** What the pull requests below are about. */
+const CONTEXT = {
+  file: "data/xyz/unicameral.yaml",
+  chamber: "Assembly",
+  country: "Xyzland",
+  source: {
+    id: "official",
+    name: "Official open data",
+    url: "https://example.org/open-data",
+    license: "CC BY 4.0",
+    license_url: "https://creativecommons.org/licenses/by/4.0/",
+  },
+};
+
 Deno.test("the pull request lists what changed", () => {
   const update = updateChamber(CHAMBER, seats({ a: 97 }), TODAY);
-  const { title, body } = describe(update, {
-    file: "data/xyz/unicameral.yaml",
-    chamber: "Assembly",
-    country: "Xyzland",
-    source: {
-      id: "official",
-      name: "Official open data",
-      url: "https://example.org/open-data",
-      license: "CC BY 4.0",
-      license_url: "https://creativecommons.org/licenses/by/4.0/",
-    },
-  });
+  const { title, body } = describe(update, CONTEXT);
   assertEquals(title, "Update the seat counts of the Assembly (Xyzland)");
   assertMatch(
     body,
@@ -185,6 +256,20 @@ Deno.test("the pull request lists what changed", () => {
   assertMatch(body, /^\| Non-attached \| 40 \| 0 \|$/m);
   assertMatch(body, /^\| Vacant \| 0 \| 3 \|$/m);
   assertMatch(body, /removed from the file/);
+  assertNotMatch(body, /Total|no fixed number/);
+});
+
+Deno.test("the pull request gives the new size of a chamber with no fixed one", () => {
+  const update = updateChamber(CHAMBER, seats({ a: 58, ni: 40 }), TODAY, {
+    sizeVaries: true,
+  });
+  const { body } = describe(update, CONTEXT);
+  assertMatch(
+    body,
+    /^\| Group A \(A\) \| 60 \| 58 \|\n\| Total \| 100 \| 98 \|$/m,
+  );
+  assertMatch(body, /no fixed number of seats/);
+  assertNotMatch(body, /Vacant/);
 });
 
 Deno.test("seat counts compare whatever else differs", () => {
@@ -218,10 +303,14 @@ async function repository(chamber: string): Promise<string> {
   return root;
 }
 
-function reading(entries: Record<string, number>): Fetcher {
+function reading(
+  entries: Record<string, number>,
+  { sizeVaries }: Pick<Fetcher, "sizeVaries"> = {},
+): Fetcher {
   return {
     source: "official",
     groups: { A: "a", NI: "ni" },
+    sizeVaries,
     read: () =>
       Promise.resolve(
         Object.entries(entries).map(([key, seats]) => ({
@@ -264,6 +353,24 @@ Deno.test("a file whose counts didn't change is not rewritten", async () => {
   }
 });
 
+Deno.test("a chamber's fetcher says whether its size varies", async () => {
+  const root = await repository(CHAMBER);
+  const fetch = (fetcher: Fetcher) =>
+    fetchChamber(root, "xyz/unicameral", fetcher, TODAY);
+  const more = { A: 61, NI: 40 };
+  try {
+    await assertRejects(() => fetch(reading(more)), Error, "101 members");
+    const changed = await fetch(reading(more, { sizeVaries: true }));
+    assertMatch(changed?.body ?? "", /^\| Total \| 100 \| 101 \|$/m);
+    assertMatch(
+      await Deno.readTextFile(join(root, "data/xyz/unicameral.yaml")),
+      /^seats: 101$/m,
+    );
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
 // The fetchers against the files they write.
 
 for (const [chamber, fetcher] of Object.entries(FETCHERS)) {
@@ -285,6 +392,6 @@ for (const [chamber, fetcher] of Object.entries(FETCHERS)) {
     // Rewriting the file with its own counts changes nothing: the YAML
     // round-trips, comments and layout included.
     const own = new Map(current.groups.map((group) => [group.id, group.seats]));
-    assertEquals(updateChamber(text, own, TODAY).text, text);
+    assertEquals(updateChamber(text, own, TODAY, fetcher).text, text);
   });
 }

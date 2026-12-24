@@ -26,6 +26,12 @@ export interface Fetcher {
    * (CONTRIBUTING.md, "Adding a chamber").
    */
   groups: Readonly<Record<string, string>>;
+  /**
+   * Whether the chamber has no fixed number of seats (the House of Lords): its
+   * size is then the number of members the source reports, and none of its
+   * seats is vacant.
+   */
+  sizeVaries?: boolean;
   /** The chamber's current seat counts, as the source reports them. */
   read(): Promise<SourceGroup[]>;
 }
