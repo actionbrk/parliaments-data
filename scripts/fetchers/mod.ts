@@ -15,9 +15,11 @@ import { eduskunta } from "./eduskunta.ts";
 import { eerstekamer } from "./eerstekamer.ts";
 import type { Fetcher } from "./fetcher.ts";
 import { folketinget } from "./folketinget.ts";
+import { oireachtas } from "./oireachtas.ts";
 import { parlamentAt } from "./parlament_at.ts";
 import { parlamentCh } from "./parlament_ch.ts";
 import { parlamentoPt } from "./parlamento_pt.ts";
+import { parliamentUk } from "./parliament_uk.ts";
 import { riksdagen } from "./riksdagen.ts";
 import { senat } from "./senat.ts";
 import { senato } from "./senato.ts";
@@ -38,6 +40,10 @@ export const FETCHERS: Readonly<Record<string, Fetcher>> = {
   "fin/unicameral": eduskunta,
   "fra/lower": datan,
   "fra/upper": senat,
+  "gbr/lower": parliamentUk(1),
+  "gbr/upper": parliamentUk(2),
+  "irl/lower": oireachtas("dail"),
+  "irl/upper": oireachtas("seanad"),
   "isl/unicameral": althingi,
   "ita/lower": camera,
   "ita/upper": senato,

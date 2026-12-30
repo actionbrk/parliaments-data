@@ -1,10 +1,10 @@
 /**
  * Reads chambers' current seat counts from their sources (scripts/fetchers/)
  * and writes them into their files under data/: each group's seats, the
- * vacant seats, and `updated` when anything changed. A group left with no
- * member is removed. The rest of the file, ids, names, colours, parties,
- * comments and layout, is left as it is, and a file whose counts didn't
- * change is not written at all.
+ * vacant seats, the size of a chamber that has no fixed one, and `updated`
+ * when anything changed. A group left with no member is removed. The rest of
+ * the file, ids, names, colours, parties, comments and layout, is left as it
+ * is, and a file whose counts didn't change is not written at all.
  *
  *   deno task fetch                  every chamber that has a fetcher
  *   deno task fetch fra/upper ...    only these
@@ -22,7 +22,8 @@
  * chamber file doesn't list (a new group needs details only a person can
  * give: CONTRIBUTING.md, "Adding a chamber"), more members than seats, or a reading that
  * leaves more than a tenth of the chamber vacant, more than the file records
- * (a dissolved chamber, a truncated export).
+ * (a dissolved chamber, a truncated export), or changes by more than a tenth
+ * the size of a chamber that has no fixed one.
  */
 import { join } from "@std/path";
 import { isScalar, isSeq, parse, parseDocument, type YAMLMap } from "yaml";
@@ -41,6 +42,9 @@ const YAML_OPTIONS = { lineWidth: 0, flowCollectionPadding: false } as const;
  * members keep their seat until the election. Both need a person, who can
  * record those vacancies by hand when the reading is right: only a reading
  * leaving more seats vacant than the file records is held to this share.
+ *
+ * A chamber with no fixed size has no vacant seat to tell such a reading by:
+ * its size may not change by more than this share instead.
  */
 export const MAX_VACANT_SHARE = 0.1;
 
@@ -65,6 +69,8 @@ export interface ChamberUpdate {
   /** The groups whose seats changed, in the file's order. */
   changes: SeatChange[];
   vacant: { before: number; after: number };
+  /** The chamber's seats, which only change where their number isn't fixed. */
+  size: { before: number; after: number };
 }
 
 function quoteAll(values: readonly string[]): string {
@@ -105,7 +111,9 @@ export function assignSeats(
 /**
  * Rewrites a chamber file's seat counts to `seats` (seats per group id),
  * dated `today` (YYYY-MM-DD) if anything changed. A group missing from
- * `seats` has no member left and is removed.
+ * `seats` has no member left and is removed. The chamber's size stays as it is,
+ * the seats nobody holds being vacant, unless the file says that it varies
+ * (`seats_vary`): it is then the number of members.
  */
 export function updateChamber(
   text: string,
@@ -134,12 +142,18 @@ export function updateChamber(
       "the source reports no member at all: its format may have changed",
     );
   }
-  if (filled > chamber.seats) {
+  const size = chamber.seats_vary ? filled : chamber.seats;
+  if (Math.abs(size - chamber.seats) > chamber.seats * MAX_VACANT_SHARE) {
+    throw new Error(
+      `the source reports ${filled} members where the file records ${chamber.seats}. The chamber has no fixed size, but so large a change points at an incomplete source: check the source, and if the reading is right, write its counts into the file by hand, "seats" included`,
+    );
+  }
+  if (filled > size) {
     throw new Error(
       `the source reports ${filled} members for ${chamber.seats} seats. If the chamber grew, correct its "seats"`,
     );
   }
-  const vacant = chamber.seats - filled;
+  const vacant = size - filled;
   const before = chamber.vacant ?? 0;
   if (vacant > before && vacant > chamber.seats * MAX_VACANT_SHARE) {
     throw new Error(
@@ -188,6 +202,10 @@ export function updateChamber(
     }
   }
 
+  // The groups' seats and the vacant ones add up to the chamber's: its size
+  // never changes alone.
+  if (size !== chamber.seats) doc.set("seats", size);
+
   const changed = changes.length > 0 || vacant !== before;
   if (changed) doc.set("updated", today);
 
@@ -196,6 +214,7 @@ export function updateChamber(
     changed,
     changes,
     vacant: { before, after: vacant },
+    size: { before: chamber.seats, after: size },
   };
 }
 
@@ -238,11 +257,19 @@ export function describe(
   if (update.vacant.before !== update.vacant.after) {
     rows.push(`| Vacant | ${update.vacant.before} | ${update.vacant.after} |`);
   }
+  if (update.size.before !== update.size.after) {
+    rows.push(`| Total | ${update.size.before} | ${update.size.after} |`);
+  }
 
   const notes = ["Groups not listed keep their seats."];
   if (update.changes.some((change) => change.after === 0)) {
     notes.push(
       "A group down to 0 has no member left in the source, and is removed from the file.",
+    );
+  }
+  if (update.size.before !== update.size.after) {
+    notes.push(
+      "The chamber has no fixed number of seats: its total is the number of its members.",
     );
   }
 

@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../schema/country.schema.json
+name: United Kingdom
+# Abbreviations are those the UK Parliament's data give the parties.
+parties:
+  - id: apni
+    name: Alliance Party of Northern Ireland
+    abbreviation: APNI
+    color: "#F6CB2F"
+    polpal_id: 1477
+
+  - id: con
+    name: Conservative and Unionist Party
+    abbreviation: Con
+    color: "#0087DC"
+    polpal_id: 1567
+
+  - id: dup
+    name: Democratic Unionist Party
+    abbreviation: DUP
+    color: "#D46A4C"
+    polpal_id: 335
+
+  - id: green
+    name: Green Party of England and Wales
+    abbreviation: Green
+    color: "#02A95B"
+    polpal_id: 1794
+
+  - id: lab
+    name: Labour Party
+    abbreviation: Lab
+    color: "#DC241F"
+    polpal_id: 1516
+
+  - id: ld
+    name: Liberal Democrats
+    abbreviation: LD
+    color: "#FF6400"
+    polpal_id: 1388
+
+  - id: pc
+    name: Plaid Cymru
+    abbreviation: PC
+    color: "#0AA77D"
+    polpal_id: 1002
+
+  - id: rb
+    name: Restore Britain
+    abbreviation: RB
+    color: "#061D3F"
+
+  - id: ruk
+    name: Reform UK
+    abbreviation: RUK
+    color: "#12B6CF"
+    polpal_id: 7364
+
+  - id: sdlp
+    name: Social Democratic and Labour Party
+    abbreviation: SDLP
+    color: "#FF0000"
+    polpal_id: 762
+
+  # Sits in Ireland's parliament too: data/irl/country.yaml lists the same party,
+  # described the same way.
+  - id: sf
+    name: Sinn Féin
+    abbreviation: SF
+    color: "#326760"
+    polpal_id: 963
+
+  - id: snp
+    name: Scottish National Party
+    abbreviation: SNP
+    color: "#FFF95D"
+    polpal_id: 986
+
+  - id: tuv
+    name: Traditional Unionist Voice
+    abbreviation: TUV
+    color: "#0C3A6A"
+    polpal_id: 9699
+
+  - id: uup
+    name: Ulster Unionist Party
+    abbreviation: UUP
+    color: "#9999FF"
+    polpal_id: 1366
+
+  # Wikidata gives the party no colour (P465): it takes that of its group in
+  # the House of Commons. PolPaL doesn't have it: the Your Party it lists
+  # (1777) is Japan's Minna no Tō.
+  - id: yp
+    name: Your Party
+    abbreviation: YP
+    color: "#FF3131"

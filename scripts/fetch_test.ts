@@ -1,4 +1,10 @@
-import { assert, assertEquals, assertMatch, assertThrows } from "@std/assert";
+import {
+  assert,
+  assertEquals,
+  assertMatch,
+  assertNotMatch,
+  assertThrows,
+} from "@std/assert";
 import { join } from "@std/path";
 import { parse } from "yaml";
 
@@ -37,6 +43,12 @@ groups:
     seats: 40
     parties: []
 `;
+
+/** CHAMBER, with no fixed number of seats. */
+const VARYING = CHAMBER.replace(
+  "seats: 100\n",
+  "seats: 100\nseats_vary: true\n",
+);
 
 function seats(entries: Record<string, number>): Map<string, number> {
   return new Map(Object.entries(entries));
@@ -141,6 +153,53 @@ Deno.test("vacancies the file records by hand are no broken reading", () => {
   );
 });
 
+Deno.test("a chamber with no fixed size has as many seats as members", () => {
+  const larger = updateChamber(VARYING, seats({ a: 63, ni: 40 }), TODAY);
+  assertEquals(
+    larger.text,
+    VARYING.replace("updated: 2026-10-01", `updated: ${TODAY}`)
+      .replace("seats: 100", "seats: 103")
+      .replace("seats: 60", "seats: 63"),
+  );
+  assertEquals(larger.size, { before: 100, after: 103 });
+
+  // Members who leave make it smaller, rather than leave seats vacant.
+  const smaller = updateChamber(VARYING, seats({ a: 58, ni: 40 }), TODAY);
+  assertMatch(smaller.text, /^seats: 98\nseats_vary: true\nsource: official$/m);
+  assertEquals(smaller.vacant, { before: 0, after: 0 });
+
+  // One who changes groups leaves its size alone.
+  const moved = updateChamber(VARYING, seats({ a: 59, ni: 41 }), TODAY);
+  assertEquals(moved.size, { before: 100, after: 100 });
+  assertEquals(moved.changed, true);
+
+  const same = updateChamber(VARYING, seats({ a: 60, ni: 40 }), TODAY);
+  assertEquals(same.text, VARYING);
+  assertEquals(same.changed, false);
+});
+
+Deno.test("a chamber's size changing by more than a tenth is taken for a broken reading", () => {
+  const atLimit = 100 * MAX_VACANT_SHARE;
+  updateChamber(VARYING, seats({ a: 60 - atLimit, ni: 40 }), TODAY);
+  updateChamber(VARYING, seats({ a: 60 + atLimit, ni: 40 }), TODAY);
+
+  assertThrows(
+    () => updateChamber(VARYING, seats({ a: 59 - atLimit, ni: 40 }), TODAY),
+    Error,
+    "89 members where the file records 100",
+  );
+  assertThrows(
+    () => updateChamber(VARYING, seats({ a: 61 + atLimit, ni: 40 }), TODAY),
+    Error,
+    "111 members where the file records 100",
+  );
+  assertThrows(
+    () => updateChamber(VARYING, seats({}), TODAY),
+    Error,
+    "no member at all",
+  );
+});
+
 Deno.test("keys add up into their groups, and an unknown key is refused", () => {
   const groups = { X: "a", Y: "a", N: "ni" };
   assertEquals(
@@ -162,20 +221,23 @@ Deno.test("keys add up into their groups, and an unknown key is refused", () => 
   );
 });
 
+/** What the pull requests below are about. */
+const CONTEXT = {
+  file: "data/xyz/unicameral.yaml",
+  chamber: "Assembly",
+  country: "Xyzland",
+  source: {
+    id: "official",
+    name: "Official open data",
+    url: "https://example.org/open-data",
+    license: "CC BY 4.0",
+    license_url: "https://creativecommons.org/licenses/by/4.0/",
+  },
+};
+
 Deno.test("the pull request lists what changed", () => {
   const update = updateChamber(CHAMBER, seats({ a: 97 }), TODAY);
-  const { title, body } = describe(update, {
-    file: "data/xyz/unicameral.yaml",
-    chamber: "Assembly",
-    country: "Xyzland",
-    source: {
-      id: "official",
-      name: "Official open data",
-      url: "https://example.org/open-data",
-      license: "CC BY 4.0",
-      license_url: "https://creativecommons.org/licenses/by/4.0/",
-    },
-  });
+  const { title, body } = describe(update, CONTEXT);
   assertEquals(title, "Update the seat counts of the Assembly (Xyzland)");
   assertMatch(
     body,
@@ -185,6 +247,18 @@ Deno.test("the pull request lists what changed", () => {
   assertMatch(body, /^\| Non-attached \| 40 \| 0 \|$/m);
   assertMatch(body, /^\| Vacant \| 0 \| 3 \|$/m);
   assertMatch(body, /removed from the file/);
+  assertNotMatch(body, /Total|no fixed number/);
+});
+
+Deno.test("the pull request gives the new size of a chamber with no fixed one", () => {
+  const update = updateChamber(VARYING, seats({ a: 58, ni: 40 }), TODAY);
+  const { body } = describe(update, CONTEXT);
+  assertMatch(
+    body,
+    /^\| Group A \(A\) \| 60 \| 58 \|\n\| Total \| 100 \| 98 \|$/m,
+  );
+  assertMatch(body, /no fixed number of seats/);
+  assertNotMatch(body, /Vacant/);
 });
 
 Deno.test("seat counts compare whatever else differs", () => {

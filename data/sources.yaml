@@ -125,6 +125,23 @@ sources:
     license: Conditions for the use of the Danish Parliament's open data
     license_url: https://www.ft.dk/-/media/sites/ft/pdf/dokumenter/aabne-data/conditions_for_use_-of_the_danish_parliaments-_open_data.pdf
 
+  - id: oireachtas-opendata
+    # The licence asks for the Houses of the Oireachtas to be identified as the
+    # creator, and for a reference to it.
+    name: Houses of the Oireachtas
+    url: https://api.oireachtas.ie/
+    description: >-
+      Open data of the Houses of the Oireachtas, Ireland's parliament, read
+      through its API: the members of the current Dáil and of the current
+      Seanad, each with the party they belong to. Seat counts are the members
+      whose membership of the House has no end date, grouped by the party they
+      belong to without an end date, those of no party (Independent) together.
+      The Dáil's technical groups, formed to share speaking time, are not in
+      these data. They are published under the Oireachtas (Open Data) PSI
+      Licence, which takes up the terms of CC BY 4.0.
+    license: Oireachtas (Open Data) PSI Licence
+    license_url: https://www.oireachtas.ie/en/open-data/license/
+
   - id: parlament-at-opendata
     name: Parlament Österreich
     url: https://www.parlament.gv.at/recherchieren/open-data/daten-und-lizenz/parlamentarierinnen/
@@ -159,6 +176,22 @@ sources:
       substitutes and suspended deputies do not count.
     license: Free reuse, crediting the Assembleia da República
     license_url: https://www.parlamento.pt/Cidadania/Paginas/DadosAbertos.aspx
+
+  - id: parliament-uk-api
+    # The licence prescribes this attribution statement ("Contains...")
+    # verbatim, with a link to the licence where possible.
+    name: UK Parliament - Contains Parliamentary information licensed under the Open Parliament Licence v3.0
+    url: https://members-api.parliament.uk/
+    description: >-
+      The UK Parliament's Members API, its "State of the Parties": the number
+      of members each party has in a House on a given day. Seat counts are
+      those numbers on the day read, as given. The House counts apart from the
+      parties the Speaker and the independents in the Commons, and in the
+      Lords the Crossbenchers, the bishops, the Lord Speaker and the
+      non-affiliated members. For the Lords, it counts the members entitled to
+      sit, not those on leave of absence, disqualified or suspended.
+    license: Open Parliament Licence v3.0
+    license_url: https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/
 
   - id: riksdagen-opendata
     # The terms of use prescribe the credit "Källa: Sveriges riksdag"

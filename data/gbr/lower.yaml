@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=../../schema/chamber.schema.json
+name: House of Commons
+wikipedia: https://en.wikipedia.org/wiki/House_of_Commons_of_the_United_Kingdom
+seats: 650
+source: parliament-uk-api
+updated: 2026-12-24
+# Colours are those the UK Parliament's data give the parties. They give none
+# to Restore Britain, drawn in the party's own, nor to the Speaker.
+groups:
+  # The House counts as Labour the MPs who sit as Labour (Co-op), 43 of them in
+  # December 2026: they are members of the Co-operative Party too, which only
+  # stands jointly with Labour.
+  - id: lab
+    name: Labour Party
+    abbreviation: Lab
+    color: "#D50000"
+    seats: 405
+    parties: [lab]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: con
+    name: Conservative Party
+    abbreviation: Con
+    color: "#0063BA"
+    seats: 118
+    parties: [con]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: ld
+    name: Liberal Democrats
+    abbreviation: LD
+    color: "#FC7D0B"
+    seats: 72
+    parties: [ld]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: ruk
+    name: Reform UK
+    abbreviation: RUK
+    color: "#12B6CF"
+    seats: 8
+    parties: [ruk]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: snp
+    name: Scottish National Party
+    abbreviation: SNP
+    color: "#FFF685"
+    seats: 8
+    parties: [snp]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  # Its MPs don't take their seats: the House counts them all the same.
+  - id: sf
+    name: Sinn Féin
+    abbreviation: SF
+    color: "#02665F"
+    seats: 7
+    parties: [sf]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: green
+    name: Green Party of England and Wales
+    abbreviation: Green
+    color: "#78B82A"
+    seats: 5
+    parties: [green]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: dup
+    name: Democratic Unionist Party
+    abbreviation: DUP
+    color: "#D46A4C"
+    seats: 4
+    parties: [dup]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: pc
+    name: Plaid Cymru
+    abbreviation: PC
+    color: "#348837"
+    seats: 4
+    parties: [pc]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: sdlp
+    name: Social Democratic and Labour Party
+    abbreviation: SDLP
+    color: "#4EA268"
+    seats: 2
+    parties: [sdlp]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: apni
+    name: Alliance Party of Northern Ireland
+    abbreviation: APNI
+    color: "#CDAF2D"
+    seats: 1
+    parties: [apni]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: rb
+    name: Restore Britain
+    abbreviation: RB
+    color: "#061D3F"
+    seats: 1
+    parties: [rb]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: tuv
+    name: Traditional Unionist Voice
+    abbreviation: TUV
+    color: "#0C3A6A"
+    seats: 1
+    parties: [tuv]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: uup
+    name: Ulster Unionist Party
+    abbreviation: UUP
+    color: "#A1CDF0"
+    seats: 1
+    parties: [uup]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  - id: yp
+    name: Your Party
+    abbreviation: YP
+    color: "#FF3131"
+    seats: 1
+    parties: [yp]
+    parties_source: https://members.parliament.uk/parties/commons
+
+  # MPs of no party: some were elected as such, the others sit outside the
+  # party they were elected for.
+  - id: ind
+    name: Independent
+    abbreviation: Ind
+    color: "#909090"
+    seats: 11
+    parties: []
+
+  # The Speaker, who leaves their party on taking the chair: the House counts
+  # them apart.
+  - id: speaker
+    name: Speaker
+    abbreviation: Speaker
+    color: "#6B7280"
+    seats: 1
+    parties: []

@@ -30,6 +30,28 @@ export interface Fetcher {
   read(): Promise<SourceGroup[]>;
 }
 
+/**
+ * A list as a source answered it, `total` being how many entries the source
+ * says it holds. Fails when some are missing, since the seats of members left
+ * out would pass for vacant ones, or when there is no list at all. `what`
+ * names the entries in the messages.
+ */
+export function completeList<T>(
+  list: T[] | undefined,
+  total: number | undefined,
+  what: string,
+): T[] {
+  if (!Array.isArray(list)) {
+    throw new Error(`unexpected answer: no list of ${what}`);
+  }
+  if (list.length !== total) {
+    throw new Error(
+      `incomplete answer: ${list.length} ${what} out of ${total}`,
+    );
+  }
+  return list;
+}
+
 /** One seat per member, counted under the key `keyOf` gives the member. */
 export function tally<T>(
   members: Iterable<T>,
