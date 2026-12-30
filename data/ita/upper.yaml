@@ -3,8 +3,9 @@ name: Senate of the Republic
 name_local: Senato della Repubblica
 wikipedia: https://en.wikipedia.org/wiki/Senate_of_the_Republic_(Italy)
 seats: 205 # 200 elected, and the 5 senators for life
+vacant: 2
 source: senato-opendata
-updated: 2026-11-25
+updated: 2026-12-30
 groups:
   - id: fdi
     name: Fratelli d'Italia
@@ -29,7 +30,7 @@ groups:
     name: Lega Salvini Premier - Partito Sardo d'Azione
     abbreviation: LSP-PSd'Az
     color: "#00A651"
-    seats: 30
+    seats: 29
     parties: [lega]
     parties_source: https://www.senato.it/leg/19/BGT/Schede/Gruppi/00000033.htm
 
@@ -79,6 +80,6 @@ groups:
     name: Civici d'Italia-UDC-Noi Moderati (Noi con l'Italia, Coraggio Italia, Italia al Centro)-MAIE-Centro Popolare
     abbreviation: Cd'I-UDC-NM (NcI, CI, IaC)-MAIE-CP
     color: "#2149A7"
-    seats: 8
+    seats: 7
     parties: [nm, udc, maie]
     parties_source: https://www.senato.it/leg/19/BGT/Schede/Gruppi/00000092.htm
